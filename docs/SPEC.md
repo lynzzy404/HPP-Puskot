@@ -101,3 +101,172 @@ Uji tambahan: Red Velvet dengan target margin 40% menghasilkan Rp21.666,67, disa
 - Gunakan Motion untuk transisi navigasi berdurasi 150–250 ms. Matikan transisi saat `prefers-reduced-motion: reduce`.
 - Sembunyikan sidebar, bottom bar, dan tab navigasi di stylesheet cetak/PDF.
 - F10 hanya mengatur navigasi dan presentasi. Model data versi 1, penyimpanan, serta seluruh rumus pada bagian 3 tidak berubah.
+
+## 9. Data demo per menu (F11)
+### 9.1 Perilaku
+- Halaman `kalkulator.html` memiliki tombol `Isi Data Demo` yang terlihat tanpa membuka panel tersembunyi, ditempatkan pada panel Usaha & Produk dekat pemilih produk.
+- Satu klik mengisi form dengan data demo simulasi Januari 2027 untuk produk yang sedang dipilih pada `#product-select`. Hanya satu menu yang diisi; tombol tidak pernah mengisi empat menu sekaligus dan tidak berjalan otomatis.
+- Pengguna dapat mengganti menu pada pemilih produk lalu menekan tombol lagi untuk mengisi data demo menu tersebut.
+- Data demo mengganti isi form saat ini: periode usaha `2027-01`, identitas produk (id, nama, satuan, harga jual), jumlah produksi, baris BBB, baris BTKL, dan baris BOP. Nama usaha dan lokasi yang sedang tampil tidak diubah. Target margin tidak diubah. Foto produk mengikuti menu yang dipilih.
+- Setelah form terisi, ringkasan biaya, struk HPP, komposisi, margin, markup, dan simulasi harga langsung diperbarui memakai `calculateReceipt` yang sudah ada.
+- Semua field tetap dapat diedit manual setelah terisi dan hasil berubah mengikuti editan. Label `Data biaya: simulasi/estimasi` tetap tampil.
+- Setelah data demo berhasil dimuat, tampilkan notifikasi pop up beranimasi dengan teks persis `Data Demo Menu {menu} berhasil dimuat`, dengan `{menu}` diganti nama produk yang dimuat (contoh: `Data Demo Menu Kopsu Aren berhasil dimuat`). Notifikasi tidak tampil bila pengguna membatalkan konfirmasi atau pengisian gagal.
+- Notifikasi bersifat non-modal: tidak memindahkan fokus, tidak menghalangi pengisian form atau tombol lain, memakai `role="status"` dan `aria-live="polite"`, tampil sekitar 4 detik atau sampai ditutup, dan tampil ulang dengan teks menu terbaru saat data demo dimuat lagi. Tampilan dan animasinya mengikuti DESIGN bagian 4-5 dan mati saat `prefers-reduced-motion: reduce`.
+- Tombol hanya mengubah form dan draft sesi. Tombol tidak memanggil penyimpanan riwayat, tidak menghapus, menimpa, atau menggandakan riwayat, dan tidak mengubah data contoh Desember 2026. Penyimpanan data demo ke riwayat hanya terjadi saat pengguna menekan tombol Simpan yang sudah ada.
+- Data demo disimpan terpisah dari `seeder.js` dalam modul `js/demo-data.js` dan tidak ditambahkan ke `SAMPLE_CALCULATIONS`.
+
+### 9.2 Aturan konfirmasi dan draft
+- Sebelum mengganti isi form, tombol memeriksa apakah form berisi isian pengguna yang belum disimpan (perubahan manual yang belum disimpan, termasuk perubahan manual atas data demo).
+- Bila ada isian pengguna yang belum disimpan, tampilkan konfirmasi. Batal mempertahankan seluruh isi form dan hasil; setuju mengganti form dengan data demo menu terpilih.
+- Bila form kosong (belum ada isian biaya maupun jumlah produksi yang bermakna dan belum ada perubahan manual) atau form baru saja diisi data demo, tombol langsung mengganti form tanpa konfirmasi.
+- Setelah data demo diisi, form dianggap bersih dari perubahan manual sehingga klik data demo berikutnya (termasuk setelah mengganti menu) langsung mengganti tanpa konfirmasi sampai pengguna mengedit field secara manual.
+- Draft sesi diperbarui setelah pengisian data demo agar isian demo tetap ada saat berpindah halaman atau panel. Draft tetap memakai `puskot.hpp.draft.v1` dan bentuk draft versi 1.
+
+### 9.3 Data demo simulasi Januari 2027
+Semua nilai biaya dalam Rupiah. Titik adalah pemisah ribuan dan koma adalah desimal. `periode` selalu `2027-01`. Nama bahan dan nama biaya ditulis persis seperti tabel. Satuan bahan memakai `gram` atau `ml`; satuan produk memakai `Cup` atau `Bowl`.
+
+#### 9.3.1 Kopsu Aren
+Identitas: id `kopsu-aren`, nama `Kopsu Aren`, satuan `Cup`, harga jual Rp20.000, jumlah produksi 120.
+
+BBB:
+
+| Bahan | Qty | Satuan | Harga satuan | Subtotal |
+|---|---:|---|---:|---:|
+| Biji kopi (blend espresso) | 2.160 | gram | 200 | 432.000 |
+| Susu UHT | 14.400 | ml | 22 | 316.800 |
+| Gula aren cair | 2.400 | ml | 65 | 156.000 |
+| Es kristal | 12.000 | gram | 2 | 24.000 |
+| Total BBB | | | | 928.800 |
+
+BTKL:
+
+| Posisi | Pekerja | Tarif per jam | Durasi (jam) | Catatan konversi | Subtotal |
+|---|---:|---:|---:|---|---:|
+| Barista | 2 | 16.000 | 2,5 | Tarif dari gaji simulasi Rp2.560.000/bulan / 160 jam | 80.000 |
+
+BOP:
+
+| Nama biaya | Kategori | Mode | Parameter | Dasar alokasi | Subtotal |
+|---|---|---|---|---|---:|
+| Cup, lid & sedotan | Bahan Penolong | Langsung | Nominal Rp156.000; keterangan "120 cup x Rp1.300" | - | 156.000 |
+| Listrik mesin espresso & grinder | Variabel | Alokasi | Total periode Rp660.000; dasar periode 3.000; dasar sesi 120 | Total unit semua menu periode ini | 26.400 |
+| Penyusutan mesin espresso & grinder | Tetap | Alokasi | Total periode Rp900.000; dasar periode 3.000; dasar sesi 120 | Total unit semua menu periode ini | 36.000 |
+| Air & bahan pembersih | Variabel | Alokasi | Total periode Rp300.000; dasar periode 3.000; dasar sesi 120 | Total unit semua menu periode ini | 12.000 |
+| Penyusutan peralatan pendukung | Tetap | Alokasi | Total periode Rp600.000; dasar periode 3.000; dasar sesi 120 | Total unit semua menu periode ini | 24.000 |
+| Total BOP | | | | | 254.400 |
+
+#### 9.3.2 Americano Ice
+Identitas: id `americano-ice`, nama `Americano Ice`, satuan `Cup`, harga jual Rp20.000, jumlah produksi 120.
+
+BBB:
+
+| Bahan | Qty | Satuan | Harga satuan | Subtotal |
+|---|---:|---|---:|---:|
+| Biji kopi (blend espresso) | 2.040 | gram | 200 | 408.000 |
+| Air mineral | 24.000 | ml | 1,5 | 36.000 |
+| Es kristal | 12.000 | gram | 2 | 24.000 |
+| Total BBB | | | | 468.000 |
+
+BTKL:
+
+| Posisi | Pekerja | Tarif per jam | Durasi (jam) | Catatan konversi | Subtotal |
+|---|---:|---:|---:|---|---:|
+| Barista | 2 | 16.000 | 1,75 | Tarif dari gaji simulasi Rp2.560.000/bulan / 160 jam | 56.000 |
+
+BOP sama persis dengan Kopsu Aren pada 9.3.1 (lima baris, seluruh parameter, dasar alokasi, keterangan, dan total BOP Rp254.400).
+
+#### 9.3.3 Red Velvet Milkshake
+Identitas: id `red-velvet-milkshake`, nama `Red Velvet Milkshake`, satuan `Cup`, harga jual Rp15.000, jumlah produksi 100.
+
+BBB:
+
+| Bahan | Qty | Satuan | Harga satuan | Subtotal |
+|---|---:|---|---:|---:|
+| Powder red velvet | 2.000 | gram | 100 | 200.000 |
+| Susu UHT | 12.000 | ml | 22 | 264.000 |
+| Es krim vanilla | 4.000 | gram | 50 | 200.000 |
+| Susu kental manis | 1.000 | ml | 45 | 45.000 |
+| Taburan bubuk red velvet | 500 | gram | 100 | 50.000 |
+| Es kristal | 8.000 | gram | 2 | 16.000 |
+| Total BBB | | | | 775.000 |
+
+BTKL:
+
+| Posisi | Pekerja | Tarif per jam | Durasi (jam) | Catatan konversi | Subtotal |
+|---|---:|---:|---:|---|---:|
+| Barista | 2 | 16.000 | 2 | Tarif dari gaji simulasi Rp2.560.000/bulan / 160 jam | 64.000 |
+
+BOP:
+
+| Nama biaya | Kategori | Mode | Parameter | Dasar alokasi | Subtotal |
+|---|---|---|---|---|---:|
+| Cup, lid & sedotan | Bahan Penolong | Langsung | Nominal Rp130.000; keterangan "100 cup x Rp1.300" | - | 130.000 |
+| Listrik blender | Variabel | Alokasi | Total periode Rp165.000; dasar periode 3.000; dasar sesi 100 | Total unit semua menu periode ini | 5.500 |
+| Penyusutan blender & freezer | Tetap | Alokasi | Total periode Rp495.000; dasar periode 3.000; dasar sesi 100 | Total unit semua menu periode ini | 16.500 |
+| Air & bahan pembersih | Variabel | Alokasi | Total periode Rp300.000; dasar periode 3.000; dasar sesi 100 | Total unit semua menu periode ini | 10.000 |
+| Penyusutan peralatan pendukung | Tetap | Alokasi | Total periode Rp600.000; dasar periode 3.000; dasar sesi 100 | Total unit semua menu periode ini | 20.000 |
+| Total BOP | | | | | 182.000 |
+
+#### 9.3.4 Rice Bowl Chicken Cheese
+Identitas: id `rice-bowl-chicken-cheese`, nama `Rice Bowl Chicken Cheese`, satuan `Bowl`, harga jual Rp22.000, jumlah produksi 60.
+
+BBB:
+
+| Bahan | Qty | Satuan | Harga satuan | Subtotal |
+|---|---:|---|---:|---:|
+| Beras | 3.600 | gram | 16 | 57.600 |
+| Ayam fillet | 3.600 | gram | 50 | 180.000 |
+| Tepung bumbu | 900 | gram | 28 | 25.200 |
+| Saus keju | 1.200 | gram | 88 | 105.600 |
+| Kentang goreng beku | 1.800 | gram | 38 | 68.400 |
+| Coleslaw (kol, wortel, mayo) | 1.500 | gram | 30 | 45.000 |
+| Selada | 600 | gram | 32 | 19.200 |
+| Cabai & wijen (garnish) | 240 | gram | 55 | 13.200 |
+| Minyak goreng | 900 | ml | 22 | 19.800 |
+| Bumbu marinasi & bawang | 600 | gram | 33 | 19.800 |
+| Total BBB | | | | 553.800 |
+
+BTKL:
+
+| Posisi | Pekerja | Tarif per jam | Durasi (jam) | Catatan konversi | Subtotal |
+|---|---:|---:|---:|---|---:|
+| Koki | 1 | 19.000 | 2,5 | Tarif dari gaji simulasi Rp3.040.000/bulan / 160 jam | 47.500 |
+
+BOP:
+
+| Nama biaya | Kategori | Mode | Parameter | Dasar alokasi | Subtotal |
+|---|---|---|---|---|---:|
+| Bowl kemasan & sendok | Bahan Penolong | Langsung | Nominal Rp78.000; keterangan "60 bowl x Rp1.300" | - | 78.000 |
+| Gas LPG dapur | Variabel | Alokasi | Total periode Rp330.000; dasar periode 500; dasar sesi 60 | Total bowl makanan periode ini | 39.600 |
+| Listrik rice cooker | Variabel | Alokasi | Total periode Rp165.000; dasar periode 3.000; dasar sesi 60 | Total unit semua menu periode ini | 3.300 |
+| Penyusutan kompor & freezer | Tetap | Alokasi | Total periode Rp495.000; dasar periode 3.000; dasar sesi 60 | Total unit semua menu periode ini | 9.900 |
+| Air & bahan pembersih | Variabel | Alokasi | Total periode Rp300.000; dasar periode 3.000; dasar sesi 60 | Total unit semua menu periode ini | 6.000 |
+| Penyusutan peralatan pendukung | Tetap | Alokasi | Total periode Rp600.000; dasar periode 3.000; dasar sesi 60 | Total unit semua menu periode ini | 12.000 |
+| Total BOP | | | | | 148.800 |
+
+### 9.4 Hasil wajib
+Dihitung dari rumus bagian 3 tanpa rumus baru. Pembulatan hanya saat ditampilkan.
+
+| Produk | BBB | BTKL | BOP | Total Biaya Produksi | HPP per unit | Margin | Markup |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Kopsu Aren | 928.800 | 80.000 | 254.400 | 1.263.200 | 10.526,67 | 47,37% | 89,99% |
+| Americano Ice | 468.000 | 56.000 | 254.400 | 778.400 | 6.486,67 | 67,57% | 208,32% |
+| Red Velvet Milkshake | 775.000 | 64.000 | 182.000 | 1.021.000 | 10.210,00 | 31,93% | 46,91% |
+| Rice Bowl Chicken Cheese | 553.800 | 47.500 | 148.800 | 750.100 | 12.501,67 | 43,17% | 75,98% |
+
+Uji tindak lanjut: Kopsu Aren dengan data demo yang sama dan harga jual diubah manual menjadi Rp22.000 menghasilkan margin 52,15%.
+
+### 9.5 Dampak ke data lama dan rumus
+- Rumus: tidak ada perubahan pada `js/calc.js`, rumus bagian 3, atau kasus uji bagian 6. Data demo dihitung dengan `calculateReceipt` yang sudah ada; tidak boleh ada perhitungan ulang di tampilan.
+- Model data: tetap `schemaVersion: 1` dan bentuk model versi 1. Data demo memakai bentuk BTKL dan BOP yang sudah didukung storage saat ini. Tidak ada field wajib baru dan tidak ada migrasi.
+- Data lama: kunci `localStorage` `puskot.hpp.v1`, kunci status seeder `puskot.hpp.seeded.v1`, dan draft `puskot.hpp.draft.v1` tidak berubah. Empat data contoh Desember 2026 di `seeder.js` tidak diubah, tidak dihapus, tidak digandakan, dan tidak ikut terisi otomatis saat data demo dipakai. Muat ulang data contoh tetap berperilaku seperti sebelumnya.
+- Riwayat: menekan tombol data demo tidak menulis ke `localStorage`. Riwayat hanya bertambah ketika pengguna menekan Simpan; record demo yang disimpan berperiode `2027-01` dan tidak menimpa record `2026-12`.
+- Ekspor/impor: record demo yang disimpan harus lolos `createCalculationHistoryCSV`, `createCalculationCSV`, `serializeCalculationJSON`, dan `parseCalculationJSON` tanpa error karena memakai model versi 1 yang sama. CSV/JSON data lama tidak berubah formatnya.
+
+### 9.6 Uji otomatis
+- Uji data demo keempat menu: periode `2027-01`, jumlah produksi, harga jual, isi baris, lalu `calculateReceipt` menghasilkan BBB, BTKL, BOP, total biaya produksi, HPP, margin, dan markup sesuai 9.4.
+- Uji pengisian data demo tidak mengubah riwayat lama: riwayat yang sudah berisi empat data contoh Desember 2026 tetap sama setelah data demo diambil/dipakai; menyimpan data demo menambah satu record tanpa menimpa atau menggandakan data lama.
+- Uji simpan dan ekspor data demo: menjalankan fungsi simpan riwayat yang ada lalu ekspor CSV, ekspor JSON, dan impor kembali JSON tanpa error serta dengan angka yang sama.
+- Uji aturan form: form kosong dan form yang baru diisi data demo langsung diganti; perubahan manual yang belum disimpan memicu konfirmasi; batal mempertahankan form.
+- Uji notifikasi pop up: teks `Data Demo Menu {menu} berhasil dimuat` memakai nama menu yang sedang dipilih, tampil setelah pengisian berhasil, dan tidak tampil saat konfirmasi dibatalkan.
+- `npm test` dan `npm run build` lulus setelah implementasi. Uji baru berada di `test/demo-data.test.js` dan terdaftar pada skrip `test` di `package.json`.

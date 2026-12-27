@@ -36,6 +36,7 @@ Pemilik atau pengelola usaha, bukan akuntan, lebih sering memakai ponsel.
 | F8 | HPP per unit | HPP per unit, margin, dan simulasi harga jual |
 | F9 | Laporan | Ringkasan cetak/PDF, riwayat tersimpan, ekspor CSV/JSON |
 | F10 | Navigasi utama | Sidebar mulai 1024 px dan bottom bar beserta tab Input di bawah 1024 px hanya tampil di `kalkulator.html`. Menu Beranda membuka `index.html`. Draft tetap tersedia saat berpindah halaman atau panel; navigasi aksesibel, aman dari safe area/keyboard, memakai Motion, dan tidak tercetak |
+| F11 | Data demo per menu | Tombol "Isi Data Demo" terlihat di halaman kalkulator. Satu klik mengisi form dengan data demo simulasi Januari 2027 untuk produk yang sedang dipilih pada pemilih produk saja, tidak pernah empat menu sekaligus, lalu hasil langsung terhitung persis sesuai SPEC bagian 9. Tombol tidak menghapus, menimpa, atau menggandakan riwayat maupun data contoh Desember 2026; penyimpanan tetap lewat tombol Simpan yang ada. Klik saat form berisi isian pengguna yang belum disimpan meminta konfirmasi; form kosong atau baru diisi data demo langsung diganti. Setelah terisi, semua field tetap dapat diedit manual, hasil mengikuti editan, dan label "Data biaya: simulasi/estimasi" tetap tampil. Setelah data demo berhasil dimuat, tampilkan notifikasi pop up beranimasi dengan teks persis `Data Demo Menu {menu} berhasil dimuat` sesuai SPEC bagian 9 dan DESIGN bagian 4-5 |
 
 ## 6. Kebutuhan nonfungsional
 - Dapat dipakai pada lebar layar 360 px.
@@ -49,4 +50,5 @@ Stok, kasir, pajak, multi-cabang, sinkronisasi awan, dan persediaan barang dalam
 ## 8. Asumsi dan hal yang perlu dikonfirmasi
 - Foto produk asli bisa dilihat di `assets/img `, yang mencakup foto logo profil perusahaan serta foto menu.
 - Angka resep dan biaya di SPEC.md adalah data usaha.
+- Data demo simulasi Januari 2027 di SPEC.md bagian 9 adalah simulasi/estimasi harga bahan naik, bukan data aktual dan bukan pengganti data contoh Desember 2026.
 - Periode hitung default adalah bulanan.

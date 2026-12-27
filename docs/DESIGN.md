@@ -36,6 +36,8 @@ Landing berada di `index.html` dan terpisah dari ruang kerja `kalkulator.html`. 
 
 Alur kalkulator: Usaha dan produk, Bahan baku, BTKL, BOP, Produksi, Hasil, Laporan. Pengguna boleh melompat antarlangkah.
 
+Notifikasi pop up data demo tampil sebagai toast ringan berwarna token kertas dan sungai, di bagian atas viewport pada ponsel dan kanan atas pada desktop, tanpa menutupi pemilih produk, tombol utama, atau bottom bar. Teksnya persis `Data Demo Menu {menu} berhasil dimuat`, tanpa emoji dan tidak tercetak.
+
 Navigasi hanya ada di kalkulator. Desktop memiliki sidebar kiri berisi Beranda, Usaha & Produk, Bahan Baku, BTKL, BOP, Produksi, Hasil HPP, dan Laporan. Pada ponsel, bottom bar memuat Beranda, Input, Hasil, dan Laporan; Input membuka tab Usaha, Bahan, BTKL, BOP, dan Produksi. Beranda kembali ke landing. Panel yang tidak aktif disembunyikan tanpa membuang isinya, dan draft tetap ada saat berpindah halaman. Keadaan aktif memakai warna sekaligus penanda bentuk. Konten menyediakan ruang untuk bottom bar dan safe area; saat keyboard terbuka navigasi mengikuti visual viewport. Navigasi tidak dicetak.
 
 Pada lebar 360 px, utamakan hierarki judul, keterbacaan angka, dan alur utama; kartu menu tetap mudah dipindai tanpa menyebabkan layout bergeser saat hover atau fokus.
@@ -47,6 +49,7 @@ Gunakan foto dan informasi menu nyata dengan hierarki papan harga, bukan grid ka
 | Lenis | Smooth scroll landing | Mati saat reduced motion; tidak mengendalikan navigasi antarhalaman |
 | GSAP + ScrollTrigger | Entrance hero dan kartu menu | `revert()` saat keluar halaman; tidak menghambat pengisian formulir |
 | Motion dan transisi CSS | Tab navigasi dan umpan balik menu | 150–250 ms; kartu desktop memanjang ke bawah hingga 3.5rem tanpa menggeser kartu lain atau konten; pemanjangan dan transisi mati saat `prefers-reduced-motion` |
+| Motion dan transisi CSS | Notifikasi pop up data demo | Masuk dan keluar 150–250 ms dengan geser halus dan fade, tampil sekitar 4 detik, tidak memindahkan fokus; animasi mati saat `prefers-reduced-motion: reduce` |
 
 Fokus keyboard menampilkan umpan balik kartu yang sama dengan hover. Pada layar sentuh, teks ajakan tidak bergantung pada hover. Tidak ada animasi yang menunda pengisian formulir.
 

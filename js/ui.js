@@ -24,6 +24,11 @@ import {
   getProductPhotoUrl,
 } from "./product.js";
 import { filterHistoryRecords, getHistorySummary } from "./report.js";
+import {
+  getDemoCalculation,
+  getDemoNotificationMessage,
+  shouldConfirmDemoReplacement,
+} from "./demo-data.js";
 import { reloadSampleHistory, seedSampleHistory } from "./seeder.js";
 import logoUrl from "../assets/img/logo-puskot-transparan.png";
 
@@ -73,6 +78,10 @@ const editedProducts = new Map();
 const businessName = document.querySelector("#business-name");
 const businessLocation = document.querySelector("#business-location");
 const businessPeriod = document.querySelector("#business-period");
+const demoButton = document.querySelector("#fill-demo-data");
+const demoToast = document.querySelector("#demo-toast");
+const demoToastMessage = document.querySelector("#demo-toast-message");
+const demoToastClose = document.querySelector("#demo-toast-close");
 
 if (
   !form
@@ -89,6 +98,10 @@ if (
   || !businessName
   || !businessLocation
   || !businessPeriod
+  || !demoButton
+  || !demoToast
+  || !demoToastMessage
+  || !demoToastClose
 ) {
   throw new Error("Form identitas usaha dan produk tidak lengkap.");
 }
@@ -96,6 +109,7 @@ if (
 let currentProduct = products[0];
 let draftDirty = false;
 let draftReady = false;
+let formSource = "empty";
 let uploadedImageUrl = null;
 const uploadedImageUrls = new Set();
 
@@ -165,6 +179,9 @@ productSelect.addEventListener("change", () => {
   photoStatus.textContent = "";
   setProductPhoto(edited?.image ?? currentProduct.image, productName.value);
   updateReceipt();
+  if (formSource === "demo" || formSource === "empty") {
+    persistDraft();
+  }
 });
 
 productName.addEventListener("input", () => {
@@ -1282,6 +1299,7 @@ function applyCalculationData(value) {
   updateProductionValidation();
   updateCostSummaries();
   draftDirty = false;
+  formSource = "loaded";
   persistDraft();
 }
 
@@ -1384,6 +1402,7 @@ function markDraftDirty() {
     return;
   }
   draftDirty = true;
+  formSource = "user";
   persistDraft();
 }
 
@@ -1438,6 +1457,7 @@ function restoreDraft(draft) {
   }
 
   draftDirty = draft.dirty;
+  formSource = draft.dirty ? "user" : "empty";
   productionTouched = false;
   updateProductionValidation();
   updateCostSummaries();
@@ -1467,12 +1487,118 @@ function resetForProduct(product) {
   }
   productionQuantity.value = "";
   draftDirty = false;
+  formSource = "empty";
   productionTouched = false;
   updateProductionValidation();
   updateCostSummaries();
   updateReceipt();
   persistDraft();
 }
+
+const demoReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let demoToastHideTimer = 0;
+let demoToastRemoveTimer = 0;
+
+function hideDemoToast() {
+  window.clearTimeout(demoToastHideTimer);
+  if (demoToast.hidden) {
+    return;
+  }
+  demoToast.classList.remove("is-visible");
+  window.clearTimeout(demoToastRemoveTimer);
+  demoToastRemoveTimer = window.setTimeout(() => {
+    demoToast.hidden = true;
+  }, demoReducedMotion.matches ? 0 : 220);
+}
+
+function showDemoToast(message) {
+  window.clearTimeout(demoToastHideTimer);
+  window.clearTimeout(demoToastRemoveTimer);
+  demoToastMessage.textContent = message;
+  demoToast.hidden = false;
+  demoToast.classList.remove("is-visible");
+  void demoToast.offsetWidth;
+  demoToast.classList.add("is-visible");
+  demoToastHideTimer = window.setTimeout(hideDemoToast, 4000);
+}
+
+function applyDemoData(productId) {
+  const demo = getDemoCalculation(productId, {
+    nama: businessName.value,
+    lokasi: businessLocation.value,
+  });
+  const product = products.find((item) => item.id === demo.produk.id);
+  if (!product) {
+    throw new Error("Produk data demo tidak tersedia di kalkulator ini.");
+  }
+
+  if (uploadedImageUrl) {
+    URL.revokeObjectURL(uploadedImageUrl);
+    uploadedImageUrls.delete(uploadedImageUrl);
+  }
+  uploadedImageUrl = null;
+  currentProduct = product;
+  productSelect.value = demo.produk.id;
+  businessPeriod.value = demo.usaha.periode;
+  productName.value = demo.produk.nama;
+  productUnit.value = demo.produk.satuan;
+  productPrice.value = String(demo.produk.hargaJual);
+  productUpload.value = "";
+  photoStatus.textContent = "";
+  setProductPhoto(product.image, demo.produk.nama);
+  editedProducts.set(product.id, {
+    name: demo.produk.nama,
+    unit: demo.produk.satuan,
+    price: String(demo.produk.hargaJual),
+    uploadedImageUrl: null,
+    image: product.image,
+  });
+
+  for (const [sectionName, items] of [
+    ["materials", demo.bahan],
+    ["labor", demo.btkl],
+    ["overhead", demo.bop],
+  ]) {
+    const config = costSectionConfig[sectionName];
+    config.list.replaceChildren();
+    costRowCounters[sectionName] = 0;
+    for (const item of items) {
+      addCostRow(sectionName);
+      setCostRowValues(config.list.lastElementChild, sectionName, item);
+    }
+  }
+
+  productionQuantity.value = String(demo.qtyProduksi);
+  productionTouched = false;
+  updateProductionValidation();
+  updateCostSummaries();
+  draftDirty = false;
+  formSource = "demo";
+  persistDraft();
+  return demo;
+}
+
+demoButton.addEventListener("click", () => {
+  const selectedProduct = products.find((product) => product.id === productSelect.value)
+    ?? currentProduct;
+  if (shouldConfirmDemoReplacement(draftDirty)) {
+    const confirmed = window.confirm(
+      `Isian yang belum disimpan akan diganti dengan data demo ${selectedProduct.name}. Lanjutkan?`,
+    );
+    if (!confirmed) {
+      return;
+    }
+  }
+
+  try {
+    const demo = applyDemoData(selectedProduct.id);
+    showDemoToast(getDemoNotificationMessage(demo.produk.id));
+  } catch (error) {
+    showDraftError(error);
+  }
+});
+
+demoToastClose.addEventListener("click", hideDemoToast);
 
 function removeProductQuery() {
   const url = new URL(window.location.href);
@@ -1614,8 +1740,18 @@ importJsonInput.addEventListener("change", async () => {
   }
 });
 
-form.addEventListener("input", markDraftDirty);
-form.addEventListener("change", markDraftDirty);
+form.addEventListener("input", (event) => {
+  if (event.target === productSelect) {
+    return;
+  }
+  markDraftDirty();
+});
+form.addEventListener("change", (event) => {
+  if (event.target === productSelect && (formSource === "demo" || formSource === "empty")) {
+    return;
+  }
+  markDraftDirty();
+});
 
 printReportButton.addEventListener("click", () => {
   try {

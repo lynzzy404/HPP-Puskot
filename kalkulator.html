@@ -99,6 +99,10 @@
                   <option value="rice-bowl-chicken-cheese">Rice Bowl Chicken Cheese</option>
                 </select>
               </div>
+              <div class="demo-action">
+                <button class="report-button" id="fill-demo-data" type="button">Isi Data Demo</button>
+                <p class="field-help">Mengisi form dengan simulasi Januari 2027 untuk menu yang dipilih.</p>
+              </div>
               <div class="field">
                 <label for="product-name">Nama produk</label>
                 <input id="product-name" name="productName" value="Kopsu Aren" required>
@@ -350,6 +354,10 @@
       </div>
       <section id="print-report-content" class="print-report-content" hidden aria-label="Laporan cetak"></section>
       </main>
+      <div class="demo-toast" id="demo-toast" hidden>
+        <p id="demo-toast-message" role="status" aria-live="polite" aria-atomic="true"></p>
+        <button class="demo-toast-close" id="demo-toast-close" type="button" aria-label="Tutup notifikasi">Tutup</button>
+      </div>
       <div class="mobile-input-tabs" id="mobile-input-tabs" hidden aria-label="Bagian input">
         <button type="button" data-nav-target="business" aria-controls="panel-business">Usaha</button>
         <button type="button" data-nav-target="materials" aria-controls="panel-materials">Bahan</button>

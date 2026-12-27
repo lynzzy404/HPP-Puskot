@@ -16,4 +16,5 @@ Status: Belum, Berjalan, Selesai.
 | [M7](milestones/M7.md) | Landing dan gerak (F1) | Selesai |
 | [M8](milestones/M8.md) | Aksesibilitas dan performa | Selesai |
 | [M9](milestones/M9.md) | Navigasi utama (F10) | Selesai |
+| [M10](milestones/M10.md) | Tombol Isi Data Demo per menu (F11) | Selesai |
 | [SELESAI](milestones/SELESAI.md) | Rilis | Belum |
