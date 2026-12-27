@@ -17,4 +17,7 @@ Status: Belum, Berjalan, Selesai.
 | [M8](milestones/M8.md) | Aksesibilitas dan performa | Selesai |
 | [M9](milestones/M9.md) | Navigasi utama (F10) | Selesai |
 | [M10](milestones/M10.md) | Tombol Isi Data Demo per menu (F11) | Selesai |
+| [M11](milestones/M11.md) | Redesign icon rail berlabel mikro, navbar pill, foto hero landing, dan font Geist (F12) | Selesai |
 | [SELESAI](milestones/SELESAI.md) | Rilis | Belum |
+
+Catatan: M11 selesai; cadangan sebelum redesign: `backups/backup-hpp-puskot-2026-12-27-222655-sebelum-redesign.zip`.

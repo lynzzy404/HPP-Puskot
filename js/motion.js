@@ -47,7 +47,7 @@ if (landing) {
         stagger: 0.08,
         ease: "power2.out",
         scrollTrigger: {
-          trigger: "#menu-board",
+          trigger: "#menu",
           start: "top 82%",
           once: true,
         },

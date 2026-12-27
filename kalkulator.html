@@ -9,38 +9,107 @@
   </head>
   <body>
     <div class="calculator-layout">
-      <nav class="desktop-sidebar" aria-label="Navigasi utama kalkulator">
-        <a class="sidebar-brand" href="./index.html">
+      <nav class="desktop-sidebar" aria-label="Navigasi bagian kalkulator">
+        <a class="sidebar-brand rail-item" href="./index.html" aria-label="KOPI.PUSKOT, beranda">
           <img src="./assets/img/logo-puskot-transparan.png" alt="">
-          <span>KOPI.PUSKOT</span>
+          <span class="rail-tooltip" aria-hidden="true">KOPI.PUSKOT</span>
         </a>
         <div class="desktop-nav-list">
-          <a class="desktop-nav-home" href="./index.html">Beranda</a>
-          <button type="button" data-nav-target="business" aria-controls="panel-business">Usaha &amp; Produk</button>
-          <button type="button" data-nav-target="materials" aria-controls="panel-materials">Bahan Baku</button>
-          <button type="button" data-nav-target="labor" aria-controls="panel-labor">BTKL</button>
-          <button type="button" data-nav-target="overhead" aria-controls="panel-overhead">BOP</button>
-          <button type="button" data-nav-target="production" aria-controls="panel-production">Produksi</button>
-          <button type="button" data-nav-target="result" aria-controls="panel-result">Hasil HPP</button>
-          <button type="button" data-nav-target="report" aria-controls="panel-report">Laporan</button>
+          <span class="rail-indicator" aria-hidden="true"></span>
+          <a class="desktop-nav-home rail-item" href="./index.html" aria-label="Beranda">
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V21h14V9.5" />
+              <path d="M9.5 21v-6.5h5V21" />
+            </svg>
+            <span class="rail-label" aria-hidden="true">Beranda</span>
+            <span class="rail-tooltip" aria-hidden="true">Beranda</span>
+          </a>
+          <button class="rail-item" type="button" data-nav-target="business" aria-controls="panel-business" aria-label="Usaha &amp; Produk">
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M4 9.5 5.5 4h13L20 9.5" />
+              <path d="M4 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0" />
+              <path d="M5.5 11v9h13v-9" />
+              <path d="M9.5 20v-5h5v5" />
+            </svg>
+            <span class="rail-label" aria-hidden="true">Usaha &amp; Produk</span>
+            <span class="rail-tooltip" aria-hidden="true">Usaha &amp; Produk</span>
+          </button>
+          <button class="rail-item" type="button" data-nav-target="materials" aria-controls="panel-materials" aria-label="Bahan Baku">
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M12 21V8" />
+              <path d="M12 13c-3.5 0-5.5-2-6-5 3.5 0 5.5 2 6 5Z" />
+              <path d="M12 10c3.5 0 5.5-2 6-5-3.5 0-5.5 2-6 5Z" />
+              <path d="M12 17c-3 0-4.8-1.6-5.2-4 3 0 4.8 1.6 5.2 4Z" />
+              <path d="M12 15c3 0 4.8-1.6 5.2-4-3 0-4.8 1.6-5.2 4Z" />
+            </svg>
+            <span class="rail-label" aria-hidden="true">Bahan Baku</span>
+            <span class="rail-tooltip" aria-hidden="true">Bahan Baku</span>
+          </button>
+          <button class="rail-item" type="button" data-nav-target="labor" aria-controls="panel-labor" aria-label="BTKL">
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="9" cy="8" r="3" />
+              <path d="M3.5 20c.5-3.5 2.5-5.5 5.5-5.5s5 2 5.5 5.5" />
+              <path d="M16 5.5a2.5 2.5 0 0 1 0 5" />
+              <path d="M16.5 14.5c2.2.4 3.6 2.2 4 5" />
+            </svg>
+            <span class="rail-label" aria-hidden="true">BTKL</span>
+            <span class="rail-tooltip" aria-hidden="true">BTKL</span>
+          </button>
+          <button class="rail-item" type="button" data-nav-target="overhead" aria-controls="panel-overhead" aria-label="BOP">
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M13 2 5 13h6l-1 9 8-11h-6l1-9Z" />
+            </svg>
+            <span class="rail-label" aria-hidden="true">BOP</span>
+            <span class="rail-tooltip" aria-hidden="true">BOP</span>
+          </button>
+          <button class="rail-item" type="button" data-nav-target="production" aria-controls="panel-production" aria-label="Produksi">
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+              <path d="m4 7.5 8 4.5 8-4.5" />
+              <path d="M12 12v9" />
+              <path d="m8 5.3 8 4.5" />
+            </svg>
+            <span class="rail-label" aria-hidden="true">Produksi</span>
+            <span class="rail-tooltip" aria-hidden="true">Produksi</span>
+          </button>
+          <button class="rail-item" type="button" data-nav-target="result" aria-controls="panel-result" aria-label="Hasil HPP">
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+              <path d="M9 8h6M9 12h6M9 16h3" />
+            </svg>
+            <span class="rail-label" aria-hidden="true">Hasil HPP</span>
+            <span class="rail-tooltip" aria-hidden="true">Hasil HPP</span>
+          </button>
+          <button class="rail-item" type="button" data-nav-target="report" aria-controls="panel-report" aria-label="Laporan">
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+            </svg>
+            <span class="rail-label" aria-hidden="true">Laporan</span>
+            <span class="rail-tooltip" aria-hidden="true">Laporan</span>
+          </button>
         </div>
       </nav>
       <main class="app-shell calculator-main">
-      <header class="app-header" aria-label="Identitas aplikasi">
-        <img
-          class="app-logo"
-          src="./assets/img/logo-puskot-transparan.png"
-          alt="Logo KOPI.PUSKOT"
-        >
-        <div>
-          <p class="eyebrow">KOPI.PUSKOT · BANJARMASIN</p>
-          <h1>Kalkulator HPP</h1>
-        </div>
+      <header class="floating-navbar">
+        <a class="navbar-brand" href="./index.html" aria-label="KOPI.PUSKOT, beranda">
+          <img
+            class="navbar-logo"
+            src="./assets/img/logo-puskot-transparan.png"
+            alt=""
+          >
+          <span class="navbar-wordmark" aria-hidden="true">KOPI.PUSKOT</span>
+        </a>
+        <nav class="navbar-links" aria-label="Navigasi utama">
+          <a href="./index.html">Beranda</a>
+          <a href="./index.html#menu">Menu</a>
+        </nav>
+        <button class="navbar-cta" type="button" data-nav-target="result" aria-controls="panel-result">Lihat Hasil</button>
       </header>
 
       <section class="page-intro" id="calculator" aria-labelledby="page-title">
         <p class="eyebrow">RUANG KERJA · KOPI.PUSKOT</p>
-        <h2 id="page-title">Kalkulator HPP</h2>
+        <h1 id="page-title">Kalkulator HPP</h1>
         <p>Masukkan biaya, lalu tinjau hasil dan laporan per produk.</p>
         <p class="simulation-disclaimer">Menu dan harga jual: data aktual Kopi Pusat Kota Banjarmasin. Data biaya: simulasi/estimasi harga pasar.</p>
         <p class="draft-status" id="draft-status" role="status" aria-live="polite"></p>

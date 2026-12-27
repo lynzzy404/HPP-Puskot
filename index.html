@@ -9,29 +9,33 @@
   </head>
   <body>
     <main class="app-shell landing-shell">
-      <header class="app-header" aria-label="Identitas usaha">
-        <img
-          class="app-logo"
-          src="./assets/img/logo-puskot-transparan.png"
-          alt="Logo KOPI.PUSKOT"
-        >
-        <div>
-          <p class="eyebrow">KOPI.PUSKOT · BANJARMASIN</p>
-          <h1>Menu dan perhitungan HPP</h1>
-        </div>
+      <header class="floating-navbar">
+        <a class="navbar-brand" href="./index.html" aria-label="KOPI.PUSKOT, beranda">
+          <img
+            class="navbar-logo"
+            src="./assets/img/logo-puskot-transparan.png"
+            alt=""
+          >
+          <span class="navbar-wordmark" aria-hidden="true">KOPI.PUSKOT</span>
+        </a>
+        <nav class="navbar-links" aria-label="Navigasi utama">
+          <a href="./index.html" aria-current="page">Beranda</a>
+          <a href="#menu">Menu</a>
+        </nav>
+        <a class="navbar-cta" href="./kalkulator.html">Hitung HPP</a>
       </header>
 
       <section class="landing-hero" aria-labelledby="landing-title">
         <div class="landing-copy">
           <p class="eyebrow">DARI BIAYA KE HARGA YANG TEPAT</p>
-          <h2 id="landing-title">Kenali biaya di balik setiap sajian.</h2>
+          <h1 id="landing-title">Kenali biaya di balik setiap sajian.</h1>
           <p>
             Catat bahan baku, tenaga kerja, dan biaya produksi untuk mengetahui
             HPP per unit sebelum menentukan harga jual.
           </p>
           <div class="landing-actions">
             <a class="landing-cta" id="landing-cta" href="./kalkulator.html">Hitung HPP</a>
-            <a class="landing-secondary" href="#menu-board">Lihat daftar menu</a>
+            <a class="landing-secondary" href="#menu">Lihat daftar menu</a>
           </div>
         </div>
         <figure class="landing-visual">
@@ -44,7 +48,7 @@
         </figure>
       </section>
 
-      <section class="menu-board" id="menu-board" aria-labelledby="menu-board-title">
+      <section class="menu-board" id="menu" aria-labelledby="menu-board-title">
         <div class="menu-board-heading">
           <div>
             <p class="eyebrow">MENU KOPI.PUSKOT</p>

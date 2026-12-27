@@ -1,4 +1,5 @@
 @import "lenis/dist/lenis.css";
+@import "geist/css/sans.css";
 
 :root {
   --color-tinta: #17211D;
@@ -8,8 +9,8 @@
   --color-sasirangan: #F2B705;
   --color-bahaya: #B3261E;
 
-  --font-heading: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  --font-body: "Public Sans", Arial, sans-serif;
+  --font-heading: "Geist", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-body: "Geist", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   --text-14: 0.875rem;
   --text-16: 1rem;
   --text-20: 1.25rem;
@@ -26,6 +27,11 @@
   --radius-1: 0.25rem;
   --radius-2: 0.5rem;
   --shadow-soft: 0 0.5rem 1.5rem rgb(23 33 29 / 8%);
+  --rail-width: 4.5rem;
+  --navbar-offset: 0.75rem;
+  --navbar-height: 3.25rem;
+  --navbar-top: max(var(--navbar-offset), env(safe-area-inset-top));
+  --navbar-clearance: calc(var(--navbar-top) + var(--navbar-height) + var(--space-4));
 }
 
 * {
@@ -34,10 +40,21 @@
 
 html {
   min-width: 20rem;
+  scroll-padding-top: var(--navbar-clearance);
   color: var(--color-tinta);
   background: var(--color-kertas);
   font-family: var(--font-body);
   font-size: var(--text-16);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+input,
+select,
+button,
+textarea,
+output {
+  font-feature-settings: "tnum" 1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -63,7 +80,7 @@ p {
   width: min(80rem, 100%);
   min-height: 100vh;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-4) var(--space-3) var(--space-8);
 }
 
 [hidden] {
@@ -75,48 +92,141 @@ p {
 }
 
 .calculator-main {
-  width: min(80rem, calc(100% - 16rem));
-  margin: 0 0 0 16rem;
+  width: min(80rem, calc(100% - var(--rail-width)));
+  margin: 0 0 0 var(--rail-width);
 }
 
 .desktop-sidebar {
   position: fixed;
-  z-index: 5;
+  z-index: 15;
   inset: 0 auto 0 0;
   display: flex;
-  width: 15rem;
+  width: var(--rail-width);
   flex-direction: column;
-  gap: var(--space-6);
-  padding: var(--space-5) var(--space-4);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-1);
   border-right: 1px solid rgb(23 33 29 / 14%);
   background: var(--color-kertas);
 }
 
 .sidebar-brand {
-  display: flex;
-  min-height: 3rem;
-  align-items: center;
-  gap: var(--space-3);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  border-radius: var(--radius-2);
   color: var(--color-tinta);
-  font-family: var(--font-heading);
-  font-weight: 700;
   text-decoration: none;
 }
 
 .sidebar-brand img {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   object-fit: contain;
 }
 
 .desktop-nav-list {
+  position: relative;
   display: grid;
+  width: 100%;
   align-content: start;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
-.desktop-nav-list a,
-.desktop-nav-list button,
+.desktop-nav-list .rail-item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  padding: 0.375rem 0.125rem;
+  border: 0;
+  border-radius: var(--radius-2);
+  color: var(--color-tinta);
+  background: transparent;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.desktop-nav-list .rail-item:hover,
+.desktop-nav-list .rail-item:focus-visible {
+  color: var(--color-sungai);
+  background: rgb(15 92 78 / 8%);
+}
+
+.desktop-nav-list .rail-item[aria-current="page"] {
+  color: var(--color-sungai);
+  background: #E7F0EC;
+  font-weight: 700;
+}
+
+.rail-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+}
+
+.rail-label {
+  max-width: 3.75rem;
+  color: inherit;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.rail-indicator {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: calc(var(--space-1) * -1);
+  width: 3px;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--color-sungai);
+  pointer-events: none;
+  transform: translateY(0);
+}
+
+.rail-tooltip {
+  position: absolute;
+  z-index: 30;
+  top: 50%;
+  left: calc(100% + var(--space-2));
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--radius-1);
+  color: var(--color-kertas);
+  background: var(--color-tinta);
+  font-size: var(--text-14);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-0.25rem, -50%);
+  transition: opacity 150ms ease, transform 150ms ease, visibility 0s linear 150ms;
+}
+
+.rail-item:hover .rail-tooltip,
+.rail-item:focus-visible .rail-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+  transition-delay: 0s;
+}
+
 .mobile-bottom-nav a,
 .mobile-bottom-nav button,
 .mobile-input-tabs button {
@@ -132,22 +242,8 @@ p {
   cursor: pointer;
 }
 
-.desktop-nav-list a,
-.desktop-nav-list button {
-  display: flex;
-  align-items: center;
-  padding: var(--space-2) var(--space-3);
-  border-left: 3px solid transparent;
-}
-
-.desktop-nav-list [aria-current="page"] {
-  border-left-color: var(--color-sungai);
-  color: var(--color-sungai);
-  background: #FFFFFF;
-  font-weight: 700;
-}
-
 .desktop-nav-list :focus-visible,
+.sidebar-brand:focus-visible,
 .mobile-bottom-nav :focus-visible,
 .mobile-input-tabs :focus-visible {
   outline: 3px solid var(--color-sungai);
@@ -176,27 +272,111 @@ p {
   display: none;
 }
 
-.app-header {
+.floating-navbar {
+  position: sticky;
+  z-index: 25;
+  top: var(--navbar-top);
   display: flex;
+  width: 100%;
+  min-height: var(--navbar-height);
   align-items: center;
-  gap: var(--space-4);
-  margin-bottom: var(--space-8);
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid rgb(23 33 29 / 14%);
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: var(--shadow-soft);
 }
 
-.app-header h1,
-.page-intro h2,
+.navbar-brand {
+  display: inline-flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-tinta);
+  font-family: var(--font-heading);
+  font-size: var(--text-16);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.navbar-logo {
+  width: 2.125rem;
+  height: 2.125rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.navbar-wordmark {
+  white-space: nowrap;
+}
+
+.navbar-links {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.navbar-links a,
+.navbar-cta {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--text-14);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.navbar-links a {
+  color: var(--color-tinta);
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.navbar-links a:hover,
+.navbar-links a:focus-visible {
+  color: var(--color-sungai);
+  background: rgb(15 92 78 / 8%);
+}
+
+.navbar-links a[aria-current="page"] {
+  color: var(--color-sungai);
+  background: #E7F0EC;
+}
+
+.navbar-cta {
+  flex: 0 0 auto;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-sungai);
+  color: #FFFFFF;
+  background: var(--color-sungai);
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.navbar-cta:hover {
+  border-color: #0B4A3E;
+  background: #0B4A3E;
+}
+
+.navbar-brand:focus-visible,
+.navbar-links a:focus-visible,
+.navbar-cta:focus-visible {
+  outline: 3px solid var(--color-sungai);
+  outline-offset: 2px;
+}
+
+.page-intro h1,
 .section-heading h3 {
   margin-bottom: 0;
-}
-
-.app-header h1 {
-  font-size: var(--text-28);
-}
-
-.app-logo {
-  width: 4rem;
-  height: 4rem;
-  object-fit: contain;
 }
 
 .eyebrow {
@@ -212,7 +392,7 @@ p {
   margin-bottom: var(--space-8);
 }
 
-.page-intro h2 {
+.page-intro h1 {
   font-size: var(--text-28);
 }
 
@@ -233,7 +413,7 @@ p {
   max-width: 40rem;
 }
 
-.landing-copy h2 {
+.landing-copy h1 {
   max-width: 12ch;
   margin-bottom: var(--space-4);
   font-size: clamp(var(--text-28), 5vw, 3.5rem);
@@ -284,8 +464,10 @@ p {
 .landing-visual {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
-  max-height: 34rem;
+  width: 100%;
+  max-width: 30rem;
+  aspect-ratio: 1 / 1;
+  justify-self: end;
   margin: 0;
   border-radius: var(--radius-2);
   background: var(--color-sungai);
@@ -545,6 +727,11 @@ p {
   padding: var(--space-2);
 }
 
+.field input[type="number"],
+.field input[inputmode="numeric"] {
+  text-align: right;
+}
+
 .field input:focus-visible,
 .field select:focus-visible {
   outline: 3px solid var(--color-sungai);
@@ -582,8 +769,8 @@ p {
 
 .demo-toast {
   position: fixed;
-  z-index: 20;
-  top: var(--space-4);
+  z-index: 35;
+  top: calc(var(--navbar-top) + var(--navbar-height) + var(--space-3));
   left: 50%;
   display: flex;
   width: min(30rem, calc(100vw - 2rem));
@@ -864,8 +1051,10 @@ p {
 
 .receipt-hpp {
   display: grid;
+  justify-items: end;
   gap: var(--space-2);
   margin: 0 0 var(--space-5);
+  text-align: right;
 }
 
 .receipt-hpp span {
@@ -1011,6 +1200,7 @@ p {
 .report-table .numeric-cell {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
   white-space: nowrap;
 }
 
@@ -1060,14 +1250,10 @@ p {
 
 @media (min-width: 80rem) {
   .app-shell {
-    padding: var(--space-8);
+    padding: var(--space-5) var(--space-8) var(--space-8);
   }
 
-  .app-header h1 {
-    font-size: var(--text-44);
-  }
-
-  .page-intro h2 {
+  .page-intro h1 {
     font-size: var(--text-28);
   }
 
@@ -1176,7 +1362,8 @@ p {
   }
 
   .landing-visual {
-    max-height: 28rem;
+    max-width: 28rem;
+    justify-self: center;
   }
 
   .menu-board-grid {
@@ -1213,6 +1400,33 @@ p {
   .menu-card-action {
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  .floating-navbar {
+    gap: var(--space-1);
+    padding: var(--space-1) 0.375rem;
+  }
+
+  .navbar-brand {
+    gap: 0;
+  }
+
+  .navbar-wordmark {
+    display: none;
+  }
+
+  .navbar-links {
+    gap: 0.125rem;
+  }
+
+  .navbar-links a {
+    padding-inline: var(--space-2);
+  }
+
+  .navbar-cta {
+    padding-inline: var(--space-3);
   }
 }
 
@@ -1272,6 +1486,14 @@ p {
     transition: none !important;
   }
 
+  .rail-icon,
+  .rail-tooltip,
+  .navbar-links a,
+  .navbar-cta {
+    transform: none !important;
+    transition: none !important;
+  }
+
   .demo-toast {
     transition: none !important;
   }
@@ -1295,6 +1517,7 @@ p {
     padding: 0;
   }
 
+  .floating-navbar,
   .desktop-sidebar,
   .mobile-bottom-nav,
   .mobile-input-tabs,

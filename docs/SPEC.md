@@ -270,3 +270,52 @@ Uji tindak lanjut: Kopsu Aren dengan data demo yang sama dan harga jual diubah m
 - Uji aturan form: form kosong dan form yang baru diisi data demo langsung diganti; perubahan manual yang belum disimpan memicu konfirmasi; batal mempertahankan form.
 - Uji notifikasi pop up: teks `Data Demo Menu {menu} berhasil dimuat` memakai nama menu yang sedang dipilih, tampil setelah pengisian berhasil, dan tidak tampil saat konfirmasi dibatalkan.
 - `npm test` dan `npm run build` lulus setelah implementasi. Uji baru berada di `test/demo-data.test.js` dan terdaftar pada skrip `test` di `package.json`.
+
+## 10. Redesign navigasi dan tipografi (F12)
+### 10.1 Ruang lingkup dan batas
+- Perubahan hanya pada presentasi: `index.html`, `kalkulator.html`, `css/style.css`, `js/navigation.js` untuk indikator dan umpan balik icon rail, `js/motion.js` hanya untuk target anchor `#menu`, `package.json`/`package-lock.json` untuk font, uji layout, dan dokumen.
+- `js/calc.js`, `js/storage.js`, `js/seeder.js`, `js/report.js`, `js/demo-data.js`, `js/product.js`, `js/ui.js`, dan `js/landing.js` tidak diubah. Seluruh ID field, peran ARIA, atribut `data-nav-target`, `aria-controls`, dan perilaku panel yang sudah ada dipertahankan; satu-satunya ID landing yang berubah adalah target papan menu dari `menu-board` menjadi `menu`.
+- Tidak menambah pustaka animasi. Motion, GSAP, Lenis, dan transisi CSS tetap menjadi satu-satunya alat gerak. Tidak ada emoji, gradien ungu-biru, atau glassmorphism.
+- Logo memakai berkas `assets/img/logo-puskot-transparan.png` yang sudah ada tanpa digambar ulang, diwarnai ulang, atau diregangkan. Token warna dan foto menu tidak berubah.
+
+### 10.2 Icon rail desktop
+- Pada viewport `min-width: 64rem` (1024 px), `.desktop-sidebar` menjadi rail tetap di kiri selebar 4.5rem (`--rail-width: 4.5rem`) dengan latar token kertas dan garis tepi kanan. Konten kalkulator bergeser mengikuti lebar rail dan tidak tertutup olehnya.
+- Rail memuat tautan merek ke `./index.html` dengan logo KOPI.PUSKOT dari `assets/img/logo-puskot-transparan.png` di bagian atas, ditampilkan sekitar 2.5rem dengan `object-fit: contain` tanpa digambar ulang atau diregangkan, `aria-label="KOPI.PUSKOT, beranda"`, dan tooltip `KOPI.PUSKOT`.
+- Rail memuat delapan kontrol: Beranda, Usaha & Produk, Bahan Baku, BTKL, BOP, Produksi, Hasil HPP, dan Laporan. Setiap kontrol menampilkan ikon garis SVG 24 px (`aria-hidden="true"`, `focusable="false"`) dan label mikro selalu terlihat di bawah ikon dengan ukuran sekitar 0.625rem, rata tengah, boleh membungkus paling banyak dua baris. Label mikro dan tooltip memakai `aria-hidden="true"` agar nama aksesibel tidak ganda; kontrol tetap memiliki `aria-label` sesuai nama lengkap dan target minimal 44 x 44 px.
+- Nama lengkap kontrol juga ditampilkan sebagai tooltip di sisi kanan ikon saat hover atau fokus keyboard. Tooltip tidak menangkap pointer dan tidak terpotong oleh rail. Label mikro memastikan kontrol langsung terbaca tanpa hover saat presentasi, sedangkan tooltip dan `aria-label` tetap dipertahankan.
+- Keadaan aktif ditandai `aria-current="page"`, warna sungai pada ikon dan latar lembut, serta penanda bentuk berupa batang indikator di tepi kiri rail. Indikator tidak boleh hanya bergantung pada warna.
+- `js/navigation.js` memakai `animate` dari `motion` yang sudah diimpor untuk menggeser indikator aktif dan memberi umpan balik halus pada ikon saat hover atau fokus, berdurasi 150–220 ms. Indikator menyesuaikan posisi saat panel aktif berubah dan saat ukuran viewport berubah.
+- Saat `prefers-reduced-motion: reduce`, seluruh animasi rail dihentikan, transform direset, indikator langsung dipindahkan tanpa animasi, dan transisi CSS dimatikan. Saat `max-width: 63.999rem`, rail disembunyikan dan navigasi bawah mobile yang sudah ada tetap berfungsi tanpa perubahan perilaku.
+
+### 10.3 Navbar floating pill
+- `.app-header` di `index.html` dan `kalkulator.html` diganti satu komponen navbar `header.floating-navbar`. Navbar berisi:
+  - tautan merek ke `./index.html` dengan logo yang sudah ada dan wordmark `KOPI.PUSKOT`; tautan memiliki `aria-label="KOPI.PUSKOT, beranda"`;
+  - `nav.navbar-links` berlabel `Navigasi utama` dengan tautan `Beranda` dan `Menu`. Di landing, `Beranda` menuju `./index.html` dengan `aria-current="page"` dan `Menu` menuju `#menu`. Di kalkulator, `Beranda` menuju `./index.html` dan `Menu` menuju `./index.html#menu`;
+  - tombol aksi utama `.navbar-cta`: tautan `Hitung HPP` menuju `./kalkulator.html` di landing, dan tombol `Lihat Hasil` dengan `data-nav-target="result"` di kalkulator sehingga memakai navigasi panel yang sudah ada.
+- Navbar berbentuk pill (`border-radius: 999px`), melayang dengan jarak dari tepi atas viewport (`top: max(0.75rem, env(safe-area-inset-top))`), berjarak dari tepi kiri-kanan, dan memakai latar pekat, garis tepi, serta bayangan lembut. Dilarang memakai latar transparan, `backdrop-filter`, atau gradien. Teks dan tombol harus memenuhi kontras WCAG AA di atas latar apa pun.
+- Section papan menu landing memakai `id="menu"` sehingga tautan `./index.html#menu` dan `#menu` menunjuk target nyata; kelas `.menu-board`, judul, dan pengaturan animasi tetap.
+- Navbar ditempatkan dalam alur dokumen sebagai elemen sticky di bagian atas `.app-shell`/`.calculator-main`, dengan ruang aman atas pada halaman dan `scroll-padding-top` pada `html` agar konten awal, target anchor `#menu`, dan panel tidak tertutup navbar. Di desktop kalkulator, navbar berada di area konten di kanan rail dan tidak menimpa rail.
+- Pada lebar 360 px, seluruh isi pill tetap berada dalam satu baris tanpa tumpang tindih atau terpotong: logo tetap tampil, wordmark boleh disembunyikan di bawah 36rem, tautan dan tombol aksi memakai `white-space: nowrap`, padding rapat, dan tinggi target minimal 44 px. Tata letak diuji pada 360, 768, 1024, dan 1280 px.
+- Judul halaman: heading hero landing dan judul halaman di `page-intro` kalkulator menjadi satu-satunya `h1` di halamannya. Tidak ada `h1` tambahan di navbar.
+- Foto Kopsu Aren di `.landing-visual` memakai foto yang sama (`assets/img/menu/kopsu-aren.jpg`, sumber 1200 x 1200) dengan rasio tampilan 1:1 agar tidak terpotong paksa, lebar maksimum 30rem, `object-fit: cover`, rata kanan pada desktop, dan rata tengah dengan lebar maksimum 28rem pada layar di bawah 42rem. Bingkai, sudut membulat, caption, dan `fetchpriority="high"` dipertahankan; berkas foto tidak diubah.
+- Toast data demo diposisikan di bawah navbar agar tidak menutupi pill atau tombol aksi; perilaku non-modal, teks, durasi, animasi, aturan reduced motion, dan aturan cetaknya tidak berubah.
+- Saat dicetak, `.floating-navbar`, `.desktop-sidebar`, `.mobile-bottom-nav`, `.mobile-input-tabs`, dan `.demo-toast` disembunyikan. Aturan `@page` A4 landscape dan laporan cetak tidak berubah.
+
+### 10.4 Font Geist, angka, dan bukti build Vite
+- Paket font yang dipakai adalah `geist` versi terkunci `1.10.0` di dependency produksi, dipasang dengan `npm i geist@1.10.0 --save-exact`. Paket ini mengekspor CSS netral framework `geist/css/sans.css` dan berkas `Geist-Variable.woff2`; impor dilakukan dari `css/style.css` (`@import "geist/css/sans.css";`) sehingga tidak membutuhkan Next.js. Bila build Vite tidak dapat meresolusi ekspor tersebut, fallback yang setara adalah `@fontsource-variable/geist@6.0.1` atau menyalin `Geist-Variable.woff2` ke aset proyek dengan `@font-face` lokal.
+- Token `--font-heading` dan `--font-body` memakai `"Geist"` dengan fallback `"Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif`. Tidak boleh ada lagi `Bricolage Grotesque`, `Public Sans`, tautan CDN, `fonts.googleapis.com`, atau `fonts.gstatic.com` di kode sumber.
+- `html` dan kontrol form mewarisi `font-variant-numeric: tabular-nums` serta `font-feature-settings: "tnum" 1`. Angka pada input angka, sel tabel laporan, subtotal baris, total biaya, struk, simulasi, dan laporan cetak rata kanan.
+- Bukti wajib saat implementasi: `npm run build` berhasil, CSS hasil build memuat `@font-face` Geist dan berkas `.woff2` berada di `dist/assets/`, tidak ada URL font eksternal di `dist/`, dan tidak ada impor `next/font` di keluaran. Hasil build diperiksa sebelum menyatakan M11 selesai.
+
+### 10.5 Dampak ke data lama, rumus, dan fungsi
+- Rumus: tidak ada perubahan pada `js/calc.js`, rumus bagian 3, kasus uji bagian 6, atau data demo bagian 9. Seluruh angka HPP, margin, markup, komposisi, dan saran harga tetap sama persis.
+- Data: tidak ada perubahan pada model `schemaVersion: 1`, kunci `puskot.hpp.v1`, `puskot.hpp.seeded.v1`, `puskot.hpp.draft.v1`, bentuk draft, atau migrasi. Empat data contoh Desember 2026 dan data demo Januari 2027 tetap utuh.
+- Fungsi: tombol `Isi Data Demo` beserta notifikasi toast, simpan riwayat, muat ulang data contoh, filter laporan, ekspor/impor CSV/JSON, cetak A4, draft sesi, dan navigasi panel tidak berubah perilakunya. Pola CSS `.demo-toast` yang diuji tetap dipertahankan.
+- Berkas yang diubah saat implementasi: `index.html`, `kalkulator.html`, `css/style.css`, `js/navigation.js`, `js/motion.js`, `package.json`, `package-lock.json`, `test/redesign-layout.test.js`, serta dokumen. Cadangan sebelum perubahan: `backups/backup-hpp-puskot-2026-12-27-222655-sebelum-redesign.zip`.
+
+### 10.6 Uji otomatis dan verifikasi
+- Tambah `test/redesign-layout.test.js` dan daftarkan pada skrip `test` di `package.json`. Uji minimal:
+  - icon rail: struktur ikon/aria-label/tooltip/label mikro di `kalkulator.html`, logo `assets/img/logo-puskot-transparan.png` pada tautan merek rail, lebar rail, aturan mobile dan cetak, impor Motion yang sudah ada, indikator aktif, dan guard `prefers-reduced-motion`;
+  - navbar pill: keberadaan komponen di kedua halaman, logo dan tautan utama, tombol aksi, tautan `Menu` kalkulator ke `./index.html#menu` dengan target `id="menu"` di landing, bentuk pill dan posisi melayang, ruang aman, aturan mobile 360 px, penyembunyian saat cetak, serta aturan hero landing persegi 1:1 dengan lebar maksimum 30rem/28rem tanpa mengubah berkas foto;
+  - font Geist: dependency terkunci, impor `geist/css/sans.css`, tidak ada font lama atau CDN, fallback sistem, `tabular-nums`/`tnum`, rata kanan angka, serta berkas `Geist-Variable.woff2` tersedia di paket terpasang.
+- `npm test` dan `npm run build` harus lulus. Verifikasi browser pada 360, 768, 1024, dan 1280 px memeriksa rail, tooltip, indikator aktif, navbar tidak menutupi konten, angka utama tidak berubah, data contoh dan data demo tetap bekerja, ekspor berjalan, serta cetak A4 tidak memuat navbar/rail.
