@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/calc.test.js test/storage.test.js test/ui-layout.test.js test/seeder.test.js test/report.test.js test/demo-data.test.js test/redesign-layout.test.js"
+    "test": "node --test test/calc.test.js test/storage.test.js test/ui-layout.test.js test/seeder.test.js test/report.test.js test/demo-data.test.js test/number-format.test.js test/redesign-layout.test.js"
   },
   "dependencies": {
     "geist": "1.10.0",

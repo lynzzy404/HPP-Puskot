@@ -727,8 +727,7 @@ p {
   padding: var(--space-2);
 }
 
-.field input[type="number"],
-.field input[inputmode="numeric"] {
+.field input[data-number-input] {
   text-align: right;
 }
 

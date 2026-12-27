@@ -11,6 +11,7 @@ index.html
 kalkulator.html
 css/style.css
 js/calc.js      js/ui.js      js/storage.js      js/motion.js
+js/number-format.js
 assets/foto/
 test/calc.test.js
 ```
@@ -55,8 +56,10 @@ Draft aktif disimpan terpisah dari riwayat pada `sessionStorage` selama tab terb
 ## 5. Validasi
 | Kondisi | Perilaku |
 |---|---|
-| Qty kosong, 0, negatif, atau pecahan | HPP tidak dihitung, tampilkan notifikasi cara memperbaiki |
+| Qty produksi kosong, 0, negatif, atau pecahan | HPP tidak dihitung, tampilkan notifikasi cara memperbaiki |
+| Qty bahan kosong, nol, negatif, atau bukan angka | Subtotal dan HPP tidak dihitung untuk baris tersebut; qty bahan pecahan positif valid |
 | Biaya negatif atau bukan angka | Tolak pada baris tersebut |
+| Format angka meragukan saat diketik atau ditempel, misalnya `1,500.00` | Tolak dengan pesan format, jangan ditebak, nilai sebelumnya dipertahankan dan tidak dihitung |
 | TBP = 0 | Komposisi tampil 0%, tanpa pembagian nol |
 | Harga jual di bawah HPP | Tampilkan peringatan rugi |
 | Penyimpanan gagal atau penuh | Beri tahu pengguna, data di layar tetap ada |
@@ -90,6 +93,7 @@ Uji tambahan: Red Velvet dengan target margin 40% menghasilkan Rp21.666,67, disa
 - CSV: UTF-8, satu baris per item biaya, sel berawalan `= + - @` diamankan.
 - JSON: sesuai model data, dapat diimpor kembali.
 - PDF: melalui dialog cetak peramban dengan stylesheet cetak.
+- Nilai angka pada model, `localStorage`, draft, JSON, dan CSV adalah angka mentah tanpa pemisah ribuan; format tampilan input diatur bagian 11 dan tidak mengubah isi penyimpanan atau ekspor.
 
 ## 8. Navigasi utama (F10)
 - Pada lebar viewport 1024 px ke atas, tampilkan sidebar tetap di kiri dengan tautan Beranda, Usaha & Produk, Bahan Baku, BTKL, BOP, Produksi, Hasil HPP, dan Laporan.
@@ -319,3 +323,95 @@ Uji tindak lanjut: Kopsu Aren dengan data demo yang sama dan harga jual diubah m
   - navbar pill: keberadaan komponen di kedua halaman, logo dan tautan utama, tombol aksi, tautan `Menu` kalkulator ke `./index.html#menu` dengan target `id="menu"` di landing, bentuk pill dan posisi melayang, ruang aman, aturan mobile 360 px, penyembunyian saat cetak, serta aturan hero landing persegi 1:1 dengan lebar maksimum 30rem/28rem tanpa mengubah berkas foto;
   - font Geist: dependency terkunci, impor `geist/css/sans.css`, tidak ada font lama atau CDN, fallback sistem, `tabular-nums`/`tnum`, rata kanan angka, serta berkas `Geist-Variable.woff2` tersedia di paket terpasang.
 - `npm test` dan `npm run build` harus lulus. Verifikasi browser pada 360, 768, 1024, dan 1280 px memeriksa rail, tooltip, indikator aktif, navbar tidak menutupi konten, angka utama tidak berubah, data contoh dan data demo tetap bekerja, ekspor berjalan, serta cetak A4 tidak memuat navbar/rail.
+
+## 11. Pemisah ribuan otomatis (F13)
+### 11.1 Ruang lingkup dan kolom terdampak
+- Perubahan hanya pada presentasi dan pembacaan input: berkas murni baru `js/number-format.js`, integrasi di `js/ui.js`, markup `kalkulator.html`, `css/style.css`, tes, dan dokumen. `js/calc.js`, `js/storage.js`, `js/report.js`, `js/demo-data.js`, `js/seeder.js`, `js/product.js`, `js/motion.js`, `js/navigation.js`, dan `js/landing.js` tidak diubah.
+- Format angka yang ditampilkan di kolom input adalah format Indonesia: titik untuk ribuan dan koma untuk desimal. Contoh tampilan: `1500000` menjadi `1.500.000`; nilai mentah `1500.5` menjadi `1.500,5`; `0` tetap `0`; `0.5` menjadi `0,5`; `1500000000` menjadi `1.500.000.000`.
+- Kolom yang wajib mengikuti format ini:
+  | Bagian | Kolom | Role atau ID | Desimal | `inputmode` |
+  |---|---|---|---|---|
+  | Produk | Harga jual (Rp) | `#product-price` / `sellingPrice` | Boleh | `decimal` |
+  | Bahan baku | Qty | `quantity` | Boleh | `decimal` |
+  | Bahan baku | Harga satuan (Rp) | `rate` | Boleh | `decimal` |
+  | BTKL | Jumlah pekerja | `workers` | Boleh | `decimal` |
+  | BTKL | Tarif per jam (Rp) | `hourlyRate` | Boleh | `decimal` |
+  | BTKL | Durasi alokasi (jam) | `duration` | Boleh | `decimal` |
+  | BOP | Total biaya periode (Rp) | `periodCost` | Boleh | `decimal` |
+  | BOP | Jumlah dasar periode | `periodQuantity` | Boleh | `decimal` |
+  | BOP | Jumlah dasar sesi | `sessionQuantity` | Boleh | `decimal` |
+  | BOP | Nominal langsung (Rp) | `directAmount` | Boleh | `decimal` |
+  | Produksi | Jumlah unit yang diproduksi | `#production-quantity` / `productionQuantity` | Tidak; bilangan bulat | `numeric` |
+  | Simulasi | Target margin (%) | `#target-margin` | Boleh | `decimal` |
+- Qty bahan boleh berupa pecahan positif. Jumlah produksi tetap harus bilangan bulat lebih dari 0. Aturan validasi besaran, tanda negatif, dan nilai kosong yang sudah ada tidak berubah; hanya cara membaca notasi Indonesia yang ditambahkan sebelum validasi lama dijalankan.
+- Periode (`#business-period`, `type="month"`), nama UMKM, lokasi, nama produk, satuan, nama bahan atau biaya, keterangan, kategori, mode, dan dasar alokasi tidak diformat dan tidak diubah.
+- Semua kolom pada tabel di atas memakai `type="text"`, atribut `data-number-input`, dan `inputmode` sesuai tabel. Tidak boleh ada `type="number"` pada form kalkulator. Atribut `data-number-input` juga menjadi selector CSS perataan kanan dan tabular numbers untuk kolom angka, menggantikan selector `input[type="number"]` pada F12.
+
+### 11.2 Modul murni, format, dan tata bahasa parse
+- `js/number-format.js` tidak boleh mengimpor DOM, `window`, `document`, storage, atau `calc.js`. Seluruh fungsi di dalamnya deterministik dan hanya mengolah string atau angka.
+- Ekspor wajib:
+  - `formatNumberDisplay(value)`: mengubah angka hingga atau string mentah ASCII (`""`, `"1500"`, `"1500.5"`, atau `"1500."` untuk koma belum lengkap) menjadi teks tampilan Indonesia. String atau angka kosong, `null`, `undefined`, nilai tak hingga, dan string yang bukan bentuk mentah ASCII menghasilkan string kosong; fungsi tidak pernah mengembalikan `NaN` atau `Infinity`. Nol depan berlebih dihapus.
+  - `parseNumberInput(text, { allowDecimal = true } = {})`: mengembalikan objek dengan `status` salah satu dari `"empty"`, `"incomplete"`, `"valid"`, atau `"invalid"`; `value` berupa `Number` hingga untuk status `valid` atau `null` untuk status lain; `raw` berupa string desimal ASCII tanpa pengelompokan dan tanpa nol depan berlebih untuk status `valid` (`"1500000"`, `"1500.5"`, `"0.5"`) atau `incomplete` (`"1500."`), string kosong untuk `empty`, atau `null` untuk `invalid`; serta `code` untuk status `invalid` (`"format"`, `"decimal_not_allowed"`, atau `"not_finite"`) dan `null` untuk status lain.
+  - `applyNumberInputEdit({ previousValue, nextValue, selectionStart, selectionEnd, inputType = "", allowDecimal = true })`: menghitung hasil edit satu kolom dan mengembalikan `{ value, selectionStart, selectionEnd, status, raw, error }`. Fungsi tidak membaca DOM; `inputType` berasal dari `InputEvent` pemanggil dan dipakai untuk membedakan hapus mundur dan hapus maju. Saat edit berhasil, `value` adalah teks tampilan, `selectionStart` dan `selectionEnd` adalah posisi kursor baru pada `value`, `raw` mengikuti aturan `parseNumberInput`, dan `error` bernilai `null`. Saat edit ditolak, `value` adalah teks tampilan sebelumnya, rentang seleksi dikembalikan ke posisi sebelum edit yang direkonstruksi dari selisih `previousValue` dan `nextValue`, `raw` mengikuti `parseNumberInput` atas nilai sebelumnya, `status` sesuai nilai sebelumnya, dan `error` berisi kode alasan.
+- Tata bahasa `parseNumberInput` dan edit:
+  1. Spasi di awal dan akhir diabaikan. Prefiks mata uang `Rp` (tidak peka huruf besar-kecil) boleh diikuti spasi dan diabaikan, misalnya `Rp 1.500.000` atau `Rp1.500.000`.
+  2. Teks kosong atau hanya spasi berstatus `empty`, bukan angka nol. Teks yang hanya berisi prefiks `Rp` tanpa angka berstatus `invalid`.
+  3. Bentuk valid adalah bilangan tanpa pengelompokan `^\d+(,\d+)?$` atau bilangan berkelompok benar `^\d{1,3}(\.\d{3})+(,\d+)?$`. Contoh valid: `1500`, `1500,5`, `1.500`, `1.500,5`, `0`, `0,5`, `1.500.000.000`.
+  4. Koma adalah pemisah desimal Indonesia. Karena itu `1,500` berarti 1,5 dan bukan 1500; titik adalah pemisah ribuan sehingga `1.500` berarti 1500. Bentuk yang tidak mengikuti aturan ini ditolak, bukan ditebak.
+  5. Bentuk tidak valid: lebih dari satu koma, titik setelah koma, pengelompokan titik yang salah (misalnya `1.5`, `12.34.567`, `1.5000`), huruf atau simbol selain prefiks `Rp`, tanda negatif, atau campuran yang meragukan seperti `1,500.00`. Semua bentuk itu berstatus `invalid` dengan `code: "format"`.
+  6. Saat `allowDecimal` bernilai `false`, setiap koma atau digit pecahan berstatus `invalid` dengan `code: "decimal_not_allowed"`.
+  7. Koma di akhir tanpa digit pecahan (misalnya `1.500,`) adalah keadaan edit belum lengkap: tampil `1.500,` dan berstatus `incomplete`, nilai tidak dihitung sampai digit pecahan diisi atau koma dihapus.
+  8. Nol di depan pada bagian bulat dinormalisasi menjadi satu nol atau dihapus: `0005` menjadi `5`, `00` menjadi `0`, sedangkan `0,5` tetap `0,5`. Nol di belakang koma dipertahankan agar ketikan tidak meloncat: `1.500,50` memiliki `raw` `"1500.50"` dan tampilan `1.500,50`. Nilai yang melebihi batas hingga JavaScript berstatus `invalid` dengan `code: "not_finite"`.
+  9. `raw` adalah representasi desimal ASCII polos tanpa titik ribuan dan memakai titik sebagai pemisah desimal; untuk status `valid`, `value` sama dengan `Number(raw)`. Nilai asli model dan riwayat tetap berupa angka atau string mentah tersebut, bukan teks tampilan.
+
+### 11.3 Integrasi input, tampilan, dan galat
+- Setiap kolom angka memanggil `applyNumberInputEdit` pada peristiwa `input`, lalu menulis `value` dan memulihkan kursor dengan `setSelectionRange`. Setelah itu baru ringkasan, struk, dan validasi diperbarui. Atribut `min`, `max`, dan `step` khusus input angka dihapus dari kolom teks; batas nilai tetap divalidasi oleh kode yang sudah ada.
+- Semua jalur pemuatan data menampilkan angka melalui `formatNumberDisplay`: nilai awal HTML, ganti produk, muat riwayat, impor JSON, isi data demo, dan pulihkan draft. Contoh nilai awal HTML harga jual ditulis `value="20.000"`, sedangkan model produk tetap memakai `price: 20000`. `editedProducts` dan data draft tetap menyimpan nilai mentah, bukan teks tampilan.
+- Perhitungan hanya memakai `raw` atau `value` hasil parse, bukan teks tampilan. `currentCostData.entries`, `productPrice`, `productionQuantity`, `targetMargin`, dan data yang dikirim ke fungsi `js/calc.js` harus berupa angka mentah atau string desimal ASCII polos. Nilai yang ditampilkan dengan titik ribuan tidak boleh langsung diberikan ke `Number(...)` atau fungsi hitung.
+- Saat pengguna menempel atau mengetik format tidak valid, edit ditolak: teks dan kursor sebelumnya dipertahankan, kolom ditandai `aria-invalid="true"`, dan pesan tampil di area galat kolom atau baris. Kode `format` memakai pesan `Format angka tidak dikenali. Gunakan titik untuk ribuan dan koma untuk desimal, misalnya 1.500,5.`; kode `decimal_not_allowed` memakai pesan bilangan bulat yang sudah ada untuk jumlah produksi; kode `not_finite` memakai pesan angka terlalu besar untuk dihitung. Pesan hilang setelah edit valid. Untuk baris biaya, pesan memakai area `role="alert"` baris yang sudah ada; harga jual memakai area galat baru `#product-price-error` dengan `role="alert"` yang dihubungkan lewat `aria-describedby`; jumlah produksi memakai `#production-error`; target margin memakai `#simulation-error`.
+- Kolom kosong tetap kosong dan tidak otomatis menjadi `0`. Baris biaya yang seluruh isiannya kosong tetap dianggap baris kosong seperti perilaku sebelumnya.
+- Draft di `sessionStorage` tetap memakai `draftVersion: 1` dan menyimpan teks mentah ASCII tanpa titik ribuan dari `raw` hasil parse (misalnya `"1500000"`, `"1500.5"`, atau `"1500."` untuk koma belum lengkap), atau string kosong untuk kolom kosong. Draft lama yang berisi `"20000"` tetap dapat dimuat tanpa migrasi, lalu ditampilkan sebagai `20.000`. Model data, riwayat `localStorage`, JSON, dan CSV tidak berubah dan tetap memakai angka mentah.
+
+### 11.4 Perilaku kursor dan penghapusan
+- Posisi kursor dihitung dari jumlah karakter bermakna sebelum kursor, yaitu digit dan koma desimal; titik ribuan tidak dihitung. Dengan begitu titik yang disisipkan otomatis tidak menggeser kursor ke akhir.
+- Titik ribuan yang sudah ada adalah hasil format otomatis, bukan masukan manual. `applyNumberInputEdit` merekonstruksi karakter bermakna dari `previousValue` dan perubahan pada `nextValue` lebih dahulu, lalu memformat ulang. Karena itu digit yang disisipkan di ujung atau tengah kelompok tidak ditolak hanya karena `nextValue` sementara tidak berkelompok benar, misalnya `1.500` ditambah `0` di akhir menjadi `15.000`.
+- Penyisipan digit di tengah mempertahankan digit di kiri dan kanan kursor lalu mengelompokkan ulang bilangan; kursor berada tepat setelah digit yang baru disisipkan.
+- Mengetik titik ribuan manual ditolak dengan pesan format karena pengelompokan dilakukan otomatis; titik tidak boleh diabaikan diam-diam sehingga mengubah nilai. Mengetik koma diterima satu kali bila desimal diizinkan; koma kedua ditolak dengan pesan format. Huruf atau simbol yang tidak sah ditolak.
+- Menghapus satu digit biasa atau rentang yang memuat digit menghapus digit tersebut dan mengelompokkan ulang sisanya. Kursor berada setelah karakter bermakna terakhir sebelum posisi hapus.
+- Menghapus titik ribuan dengan Backspace atau Delete tidak boleh sekadar memunculkan titik kembali. Jika Backspace tepat setelah titik, digit terdekat di sebelah kiri titik ikut dihapus. Jika Delete tepat sebelum titik, digit terdekat di sebelah kanan titik ikut dihapus.
+- Untuk koma desimal yang masih memiliki digit pecahan: Backspace tepat setelah koma mempertahankan koma dan menghapus digit terakhir bagian bulat sebelum koma; Delete tepat sebelum koma mempertahankan koma dan menghapus digit pertama bagian pecahan. Jika koma tidak diikuti digit pecahan, Backspace menghapus koma tanpa menghapus angka.
+- Tempelan valid seperti `Rp 1.500.000` atau `1.500.000,50` pada kolom kosong atau saat seluruh isi dipilih diterima, diformat, dan kursor berada setelah hasil tempelan. Prefiks `Rp` tidak ditampilkan ulang di kolom. Tempelan valid tanpa prefiks pada posisi kursor disisipkan dan diformat dengan kursor setelah digit yang ditempel. Tempelan tidak valid seperti `1,500.00` ditolak utuh tanpa mengubah nilai sebelumnya; prefiks `Rp` yang disisipkan di tengah angka yang sudah ada juga ditolak.
+- Contoh wajib:
+  | Awal | Aksi | Hasil | Kursor |
+  |---|---|---|---|
+  | `1.500` | ketik `0` di akhir | `15.000` | 6 |
+  | `1.500` | sisipkan `2` setelah `1` | `12.500` | 2 |
+  | `1.500` | Backspace tepat setelah titik | `500` | 0 |
+  | `10.000` | Backspace tepat setelah titik | `1.000` | 1 |
+  | `1.500` | Delete tepat sebelum titik | `100` | 1 |
+  | `1.500` | Backspace digit terakhir | `150` | 3 |
+  | `1.500,5` | Backspace tepat setelah koma | `150,5` | 3 |
+  | `1.500,` | Backspace tepat setelah koma | `1.500` | 5 |
+
+### 11.5 Dampak ke data lama, rumus, dan fungsi
+- Rumus: `js/calc.js`, rumus bagian 3, aturan akuntansi bagian 4, dan kasus uji bagian 6 tidak berubah. Semua kasus uji SPEC bagian 6 dan angka wajib data demo bagian 9.4 harus tetap lulus persis.
+- Data: `schemaVersion: 1`, kunci `puskot.hpp.v1`, `puskot.hpp.seeded.v1`, `puskot.hpp.draft.v1`, bentuk riwayat, dan empat data contoh Desember 2026 tidak berubah. Data lama tidak perlu migrasi.
+- Penyimpanan dan ekspor: riwayat `localStorage` menyimpan angka mentah; ekspor JSON tetap berisi angka JSON; ekspor CSV tetap berisi angka tanpa titik ribuan. Draft `sessionStorage` tetap versi 1 dengan teks mentah tanpa pengelompokan. Mengimpor JSON atau memuat riwayat lama hanya memformat tampilan input.
+- Fungsi: tombol `Isi Data Demo`, simpan, filter laporan, cetak A4, impor JSON, navigasi, dan seluruh perilaku F1-F12 tidak berubah. Data demo yang tampil di form memakai pemisah ribuan, tetapi hasil hitung dan riwayat yang tersimpan sama persis.
+- Berkas yang diubah saat implementasi: `js/number-format.js` (baru), `js/ui.js`, `kalkulator.html`, `css/style.css`, `test/number-format.test.js` (baru), `test/redesign-layout.test.js`, `package.json`, serta dokumen dan milestone.
+
+### 11.6 Uji otomatis dan verifikasi
+- Tambah `test/number-format.test.js` dan daftarkan pada skrip `test` di `package.json`. Tes murni minimal mencakup:
+  - format tampilan dan parse untuk `0`, `0,5`, `1500,5`, `1500000`, `1.500.000.000`, nilai kosong yang tetap kosong, string tak terhingga, dan string bukan angka;
+  - tempelan `Rp 1.500.000`, `Rp1.500.000`, spasi luar, dan `1.500.000,50`;
+  - penolakan `1,500.00`, `1.5`, `12.34.567`, lebih dari satu koma, huruf, negatif, nilai tak hingga, dan koma saat `allowDecimal: false`;
+  - status `incomplete` untuk `1.500,` dengan `raw` `"1500."`, normalisasi nol di depan, serta nol di belakang koma yang dipertahankan;
+  - semua baris contoh kursor dan penghapusan pada bagian 11.4, termasuk Backspace dan Delete di sekitar titik serta koma, penyisipan tengah, penolakan titik manual, dan tempelan yang ditolak tanpa mengubah nilai sebelumnya.
+- Perbarui `test/redesign-layout.test.js`: semua kolom angka statis pada `kalkulator.html` dan kolom angka dinamis pada `js/ui.js` bertipe `text` dengan `data-number-input` dan `inputmode` yang benar, tidak ada `type="number"` pada form, harga jual awal tampil `20.000`, dan CSS perataan kanan memakai selector `[data-number-input]`. Tes lama tidak boleh dilemahkan atau dihapus.
+- `npm test` dan `npm run build` wajib lulus. Verifikasi browser минима mencakup:
+  - mengetik dan menempel pada harga jual, qty bahan, harga satuan, tarif, biaya BOP, target margin, dan jumlah produksi; memastikan angka tampil berformat dan hasil sama dengan angka mentah;
+  - qty bahan desimal diterima, jumlah produksi pecahan ditolak, kolom kosong tetap kosong;
+  - kursor dan penghapusan di tengah serta di sekitar titik ribuan pada 360, 768, 1024, dan 1280 px;
+  - pesan penolakan untuk tempelan `1,500.00`;
+  - riwayat `localStorage` Desember 2026, ekspor JSON/CSV, impor JSON, draft, dan data demo tetap memakai angka mentah dan menghasilkan angka yang sama;
+  - properti `inputMode` kolom angka bernilai `numeric` atau `decimal`.

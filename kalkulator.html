@@ -183,7 +183,17 @@
                 </div>
                 <div class="field">
                   <label for="product-price">Harga jual (Rp)</label>
-                  <input id="product-price" name="sellingPrice" type="number" min="0" step="1" value="20000" required>
+                  <input
+                    id="product-price"
+                    name="sellingPrice"
+                    type="text"
+                    inputmode="decimal"
+                    data-number-input="decimal"
+                    value="20.000"
+                    aria-describedby="product-price-error"
+                    required
+                  >
+                  <p class="field-error" id="product-price-error" role="alert" hidden></p>
                 </div>
               </div>
               <div class="field">
@@ -245,10 +255,9 @@
             <input
               id="production-quantity"
               name="productionQuantity"
-              type="number"
-              min="1"
-              step="1"
+              type="text"
               inputmode="numeric"
+              data-number-input="numeric"
               aria-describedby="production-error"
             >
             <p class="field-help">Masukkan bilangan bulat lebih dari 0.</p>
@@ -333,10 +342,9 @@
                 <label for="target-margin">Target margin (%)</label>
                 <input
                   id="target-margin"
-                  type="number"
-                  min="0"
-                  max="99.99"
-                  step="any"
+                  type="text"
+                  inputmode="decimal"
+                  data-number-input="decimal"
                   value="40"
                   aria-describedby="simulation-error"
                 >

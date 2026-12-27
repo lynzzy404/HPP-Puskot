@@ -19,6 +19,7 @@
 ## 3. Tipografi
 - Seluruh antarmuka memakai Geist Sans yang dibundel lokal dari paket `geist`, tanpa CDN. Judul memakai bobot 700, isi 400/600.
 - Angka pada form, tabel, struk, dan laporan rata kanan dengan `font-variant-numeric: tabular-nums` dan `font-feature-settings: "tnum" 1`.
+- Saat diketik, ditempel, atau dimuat, angka pada kolom input memakai format Indonesia: titik untuk ribuan dan koma untuk desimal (misalnya `1.500.000` dan `1.500,5`), rata kanan, tanpa menggeser kursor ke akhir. Kolom kosong tetap kosong. Kolom angka memakai `type="text"` dan `inputmode="numeric"` atau `"decimal"` agar ponsel menampilkan keyboard angka.
 - Fallback sistem: "Segoe UI", system-ui, -apple-system, Arial, sans-serif.
 - Skala: 14, 16, 20, 28, 44 px. Label memakai huruf kalimat, bukan kapital semua.
 
@@ -63,7 +64,7 @@ Hanya foto asli milik usaha. Rasio 1:1 untuk hero landing, kartu menu, daftar, d
 Foto produk bisa dilihat dari `assets/img/menu`
 
 ## 7. Bahasa antarmuka
-Bahasa Indonesia sederhana. Contoh galat: "Jumlah produksi harus lebih dari 0. Isi banyaknya cup yang dibuat."
+Bahasa Indonesia sederhana. Contoh galat: "Jumlah produksi harus lebih dari 0. Isi banyaknya cup yang dibuat." Untuk format angka yang meragukan: "Format angka tidak dikenali. Gunakan titik untuk ribuan dan koma untuk desimal, misalnya 1.500,5."
 
 ## 8. Yang dihindari
 Gradasi ungu-biru, glassmorphism atau latar navbar transparan yang mengaburkan konten, kartu seragam berderet, label hiasan, emoji, foto stok, dan teks promosi kosong. Logo tidak digambar ulang, diwarnai ulang, atau diregangkan; warna token dan foto menu tetap.

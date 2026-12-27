@@ -105,7 +105,7 @@ test("font Geist dibundel lokal lewat paket geist dan angka memakai tabular numb
   assert.doesNotMatch(css, /Bricolage Grotesque|Public Sans|fonts\.googleapis|fonts\.gstatic|@import\s+url\(/);
   assert.match(css, /font-variant-numeric:\s*tabular-nums;/);
   assert.match(css, /font-feature-settings:\s*"tnum" 1;/);
-  assert.match(css, /\.field input\[type="number"\],\s*\.field input\[inputmode="numeric"\]\s*\{[\s\S]*?text-align:\s*right;/);
+  assert.match(css, /\.field input\[data-number-input\]\s*\{[\s\S]*?text-align:\s*right;/);
   assert.match(css, /\.report-table \.numeric-cell\s*\{[\s\S]*?text-align:\s*right;[\s\S]*?font-feature-settings:\s*"tnum" 1;/);
   assert.match(css, /\.print-report-content th\.numeric-cell,\s*\.print-report-content td\.numeric-cell\s*\{[\s\S]*?text-align:\s*right;/);
   assert.match(demoTest, /\.demo-toast/);
@@ -118,4 +118,31 @@ test("font Geist dibundel lokal lewat paket geist dan angka memakai tabular numb
   const fontFile = await stat(fontFilePath);
   assert.match(fontCss, /font-family:\s*"Geist";[\s\S]*?Geist-Variable\.woff2/);
   assert.ok(fontFile.size > 10_000);
+});
+
+test("kolom angka statis dan dinamis memakai teks dengan data-number-input dan inputmode", async () => {
+  const html = await readProjectFile("kalkulator.html");
+  const ui = await readProjectFile("js/ui.js");
+  const css = await readProjectFile("css/style.css");
+
+  assert.doesNotMatch(html, /type="number"/);
+  assert.match(
+    html,
+    /id="product-price"[\s\S]*?type="text"[\s\S]*?inputmode="decimal"[\s\S]*?data-number-input="decimal"[\s\S]*?value="20\.000"[\s\S]*?aria-describedby="product-price-error"[\s\S]*?<p class="field-error" id="product-price-error" role="alert" hidden><\/p>/,
+  );
+  assert.match(
+    html,
+    /id="production-quantity"[\s\S]*?type="text"[\s\S]*?inputmode="numeric"[\s\S]*?data-number-input="numeric"[\s\S]*?aria-describedby="production-error"/,
+  );
+  assert.match(
+    html,
+    /id="target-margin"[\s\S]*?type="text"[\s\S]*?inputmode="decimal"[\s\S]*?data-number-input="decimal"[\s\S]*?value="40"[\s\S]*?aria-describedby="simulation-error"/,
+  );
+  assert.match(
+    ui,
+    /input\.type = "text";\s*input\.dataset\.numberInput = "decimal";\s*input\.inputMode = "decimal";/,
+  );
+  assert.doesNotMatch(ui, /\.type = "number"|input\.min =|input\.step = "any"/);
+  assert.match(css, /\.field input\[data-number-input\]\s*\{[\s\S]*?text-align:\s*right;/);
+  assert.doesNotMatch(css, /input\[type="number"\]/);
 });

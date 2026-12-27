@@ -30,6 +30,11 @@ import {
   shouldConfirmDemoReplacement,
 } from "./demo-data.js";
 import { reloadSampleHistory, seedSampleHistory } from "./seeder.js";
+import {
+  applyNumberInputEdit,
+  formatNumberDisplay,
+  parseNumberInput,
+} from "./number-format.js";
 import logoUrl from "../assets/img/logo-puskot-transparan.png";
 
 const products = [
@@ -68,6 +73,7 @@ const productSelect = document.querySelector("#product-select");
 const productName = document.querySelector("#product-name");
 const productUnit = document.querySelector("#product-unit");
 const productPrice = document.querySelector("#product-price");
+const productPriceError = document.querySelector("#product-price-error");
 const productImage = document.querySelector("#product-image");
 const photoFallback = document.querySelector("#photo-fallback");
 const fallbackName = document.querySelector("#fallback-name");
@@ -89,6 +95,7 @@ if (
   || !productName
   || !productUnit
   || !productPrice
+  || !productPriceError
   || !productImage
   || !photoFallback
   || !fallbackName
@@ -113,6 +120,102 @@ let formSource = "empty";
 let uploadedImageUrl = null;
 const uploadedImageUrls = new Set();
 
+const NUMBER_ERROR_MESSAGES = {
+  format: "Format angka tidak dikenali. Gunakan titik untuk ribuan dan koma untuk desimal, misalnya 1.500,5.",
+  decimal_not_allowed: "Jumlah produksi harus lebih dari 0 dan berupa bilangan bulat. Isi banyaknya unit yang dibuat.",
+  not_finite: "Angka terlalu besar untuk dihitung.",
+};
+const acceptedNumberValues = new WeakMap();
+const numericInputErrors = new WeakMap();
+
+function getNumberErrorMessage(code) {
+  return NUMBER_ERROR_MESSAGES[code] ?? NUMBER_ERROR_MESSAGES.format;
+}
+
+function isDecimalNumberInput(input) {
+  return input.dataset.numberInput !== "numeric";
+}
+
+function readNumberField(input) {
+  return parseNumberInput(input.value, {
+    allowDecimal: isDecimalNumberInput(input),
+  });
+}
+
+function getRawNumberField(input) {
+  return readNumberField(input).raw ?? "";
+}
+
+function getCalculationNumber(input) {
+  const parsed = readNumberField(input);
+  if (parsed.status === "valid") {
+    return parsed.value;
+  }
+  if (parsed.status === "empty") {
+    return "";
+  }
+  return Number.NaN;
+}
+
+function initializeNumberField(input) {
+  const parsed = parseNumberInput(input.value, {
+    allowDecimal: isDecimalNumberInput(input),
+  });
+  const display = parsed.status === "valid" || parsed.status === "incomplete"
+    ? formatNumberDisplay(parsed.raw)
+    : "";
+  input.value = display;
+  acceptedNumberValues.set(input, display);
+}
+
+function setNumberFieldValue(input, value) {
+  const display = formatNumberDisplay(value ?? "");
+  input.value = display;
+  acceptedNumberValues.set(input, display);
+  numericInputErrors.delete(input);
+  input.removeAttribute("aria-invalid");
+  return display;
+}
+
+function handleNumberInputEdit(input, event) {
+  const previousValue = acceptedNumberValues.get(input) ?? "";
+  const nextValue = input.value;
+  const result = applyNumberInputEdit({
+    previousValue,
+    nextValue,
+    selectionStart: input.selectionStart ?? nextValue.length,
+    selectionEnd: input.selectionEnd ?? nextValue.length,
+    inputType: event?.inputType ?? "",
+    allowDecimal: isDecimalNumberInput(input),
+  });
+  input.value = result.value;
+  acceptedNumberValues.set(input, result.value);
+  if (result.error) {
+    numericInputErrors.set(input, result.error);
+  } else {
+    numericInputErrors.delete(input);
+  }
+  try {
+    input.setSelectionRange(result.selectionStart, result.selectionEnd);
+  } catch {
+    // Kontrol non-teks tidak mendukung pemilihan kursor.
+  }
+  return result;
+}
+
+function syncProductPriceError() {
+  const code = numericInputErrors.get(productPrice);
+  if (code) {
+    productPrice.setAttribute("aria-invalid", "true");
+    productPriceError.textContent = getNumberErrorMessage(code);
+    productPriceError.hidden = false;
+    return;
+  }
+  productPrice.removeAttribute("aria-invalid");
+  productPriceError.textContent = "";
+  productPriceError.hidden = true;
+}
+
 function setProductPhoto(source, name) {
   fallbackName.textContent = name || "Foto produk tidak tersedia";
   photoFallback.setAttribute("aria-label", `Foto ${name} tidak tersedia`);
@@ -135,7 +238,7 @@ function saveCurrentProduct() {
   editedProducts.set(currentProduct.id, {
     name: productName.value,
     unit: productUnit.value,
-    price: productPrice.value,
+    price: getRawNumberField(productPrice),
     uploadedImageUrl,
     image: uploadedImageUrl
       || editedProducts.get(currentProduct.id)?.image
@@ -174,7 +277,8 @@ productSelect.addEventListener("change", () => {
   uploadedImageUrl = edited?.uploadedImageUrl ?? null;
   productName.value = edited?.name ?? currentProduct.name;
   productUnit.value = edited?.unit ?? currentProduct.unit;
-  productPrice.value = edited?.price ?? String(currentProduct.price);
+  setNumberFieldValue(productPrice, edited?.price ?? currentProduct.price);
+  syncProductPriceError();
   productUpload.value = "";
   photoStatus.textContent = "";
   setProductPhoto(edited?.image ?? currentProduct.image, productName.value);
@@ -192,7 +296,12 @@ productUnit.addEventListener("input", () => {
   saveCurrentProduct();
   updateReceipt();
 });
-productPrice.addEventListener("input", () => {
+productPrice.addEventListener("input", (event) => {
+  handleNumberInputEdit(productPrice, event);
+  syncProductPriceError();
+  if (numericInputErrors.has(productPrice)) {
+    return;
+  }
   saveCurrentProduct();
   updateReceipt();
 });
@@ -327,6 +436,10 @@ if (
   throw new Error("Struk HPP atau kontrol produksi tidak lengkap.");
 }
 
+initializeNumberField(productPrice);
+initializeNumberField(productionQuantity);
+initializeNumberField(targetMargin);
+
 function createElement(tagName, className, text) {
   const element = document.createElement(tagName);
   if (className) {
@@ -347,10 +460,10 @@ function createCostField({ labelText, id, type = "text", placeholder = "" }) {
   label.htmlFor = id;
 
   if (type === "number") {
-    input.type = "number";
-    input.min = "0";
-    input.step = "any";
+    input.type = "text";
+    input.dataset.numberInput = "decimal";
     input.inputMode = "decimal";
+    initializeNumberField(input);
   } else if (type === "text") {
     input.type = "text";
   }
@@ -525,6 +638,11 @@ function addCostRow(sectionName) {
   row.append(heading, fields, subtotal, error);
   config.list.append(row);
 
+  for (const numericInput of row.querySelectorAll("[data-number-input]")) {
+    numericInput.addEventListener("input", (event) => {
+      handleNumberInputEdit(numericInput, event);
+    });
+  }
   row.addEventListener("input", updateCostSummaries);
   row.addEventListener("change", updateCostSummaries);
   removeButton.addEventListener("click", () => {
@@ -555,18 +673,45 @@ function updateCostSummaries() {
     for (const [index, row] of [...config.list.querySelectorAll(".cost-row")].entries()) {
       const error = row.querySelector('[role="alert"]');
       const subtotal = row.querySelector(".row-subtotal-value");
-      const value = (role) => row.querySelector(`[data-role="${role}"]`)?.value.trim() ?? "";
-      const number = (role) => value(role) === "" ? Number.NaN : Number(value(role));
+      const element = (role) => row.querySelector(`[data-role="${role}"]`);
+      const value = (role) => element(role)?.value.trim() ?? "";
+      const numeric = (role) => {
+        const input = element(role);
+        return input
+          ? readNumberField(input)
+          : { status: "empty", value: null, raw: "" };
+      };
+      const number = (role) => {
+        const parsed = numeric(role);
+        return parsed.status === "valid" ? parsed.value : Number.NaN;
+      };
+      const calculationText = (role) => {
+        const parsed = numeric(role);
+        if (parsed.status === "valid") {
+          return parsed.raw;
+        }
+        return parsed.status === "empty" ? "" : Number.NaN;
+      };
+      const numericErrorInput = [...row.querySelectorAll("[data-number-input]")]
+        .find((input) => numericInputErrors.has(input));
+      const numericErrorCode = numericErrorInput
+        ? numericInputErrors.get(numericErrorInput)
+        : null;
       const rowLabel = `${config.label} baris ${index + 1}`;
       let entry = null;
       let subtotalAmount = 0;
       let message = "";
       let isBlank = false;
 
-      if (sectionName === "materials") {
+      if (numericErrorCode) {
+        message = getNumberErrorMessage(numericErrorCode);
+      } else if (sectionName === "materials") {
         isBlank = ["name", "quantity", "unit", "rate"].every((role) => value(role) === "");
         if (!isBlank) {
-          const line = calculateCostLine(value("quantity"), value("rate"));
+          const line = calculateCostLine(
+            calculationText("quantity"),
+            calculationText("rate"),
+          );
           if (line.status !== "valid") {
             message = `${rowLabel}: jumlah dan harga belum lengkap atau tidak valid.`;
           } else if (value("name") === "") {
@@ -690,7 +835,7 @@ function updateCostSummaries() {
         }
       }
 
-      if (isBlank) {
+      if (isBlank && !numericErrorCode) {
         error.hidden = true;
         error.textContent = "";
         subtotal.textContent = "—";
@@ -704,8 +849,12 @@ function updateCostSummaries() {
       if (message) {
         allValid = false;
         firstValidationMessage ||= message;
-        for (const input of inputs) {
-          input.setAttribute("aria-invalid", "true");
+        if (numericErrorCode && numericErrorInput) {
+          numericErrorInput.setAttribute("aria-invalid", "true");
+        } else {
+          for (const input of inputs) {
+            input.setAttribute("aria-invalid", "true");
+          }
         }
       }
 
@@ -757,6 +906,22 @@ function updateCostSummaries() {
   updateReceipt();
 }
 
+function syncTargetMarginError(simulationMessage = "") {
+  const editCode = numericInputErrors.get(targetMargin);
+  const message = editCode
+    ? getNumberErrorMessage(editCode)
+    : simulationMessage;
+  if (message) {
+    targetMargin.setAttribute("aria-invalid", "true");
+    simulationError.textContent = message;
+    simulationError.hidden = false;
+    return;
+  }
+  targetMargin.removeAttribute("aria-invalid");
+  simulationError.textContent = "";
+  simulationError.hidden = true;
+}
+
 function resetReceipt(message) {
   receiptStatus.textContent = message;
   receiptContext.textContent = "Lengkapi data untuk melihat hasil perhitungan.";
@@ -764,13 +929,12 @@ function resetReceipt(message) {
     output.textContent = "—";
   }
   lossWarning.hidden = true;
-  targetMargin.removeAttribute("aria-invalid");
-  simulationError.hidden = true;
-  simulationError.textContent = "";
+  syncTargetMarginError();
 }
 
 function updateReceipt() {
-  if (!validateQuantity(productionQuantity.value).valid) {
+  const productionValue = getCalculationNumber(productionQuantity);
+  if (!validateQuantity(productionValue).valid) {
     resetReceipt("Isi jumlah produksi berupa bilangan bulat lebih dari 0.");
     return;
   }
@@ -781,13 +945,15 @@ function updateReceipt() {
     return;
   }
 
+  const sellingPriceValue = getCalculationNumber(productPrice);
+  const targetMarginValue = getCalculationNumber(targetMargin);
   const result = calculateReceipt({
-    qty: productionQuantity.value,
+    qty: productionValue,
     materials: currentCostData.entries.materials,
     labor: currentCostData.entries.labor,
     overhead: currentCostData.entries.overhead,
-    sellingPrice: productPrice.value,
-    targetMargin: targetMargin.value,
+    sellingPrice: sellingPriceValue,
+    targetMargin: targetMarginValue,
   });
   if (!result.valid) {
     resetReceipt(result.message);
@@ -809,23 +975,21 @@ function updateReceipt() {
   receiptOutputs.compositionBTKL.textContent = `${percentageFormatter.format(result.composition.btkl)}%`;
   receiptOutputs.compositionBOP.textContent = `${percentageFormatter.format(result.composition.bop)}%`;
   receiptOutputs.hpp.textContent = rupiahFormatter.format(result.hpp);
-  receiptOutputs.price.textContent = rupiahFormatter.format(Number(productPrice.value));
+  receiptOutputs.price.textContent = rupiahFormatter.format(
+    sellingPriceValue === "" ? 0 : sellingPriceValue,
+  );
   receiptOutputs.margin.textContent = `${percentageFormatter.format(result.margin)}%`;
   receiptOutputs.markup.textContent = `${percentageFormatter.format(result.markup)}%`;
   lossWarning.hidden = !result.belowHpp;
 
   if (!result.simulationValid) {
-    targetMargin.setAttribute("aria-invalid", "true");
-    simulationError.textContent = result.simulationMessage;
-    simulationError.hidden = false;
+    syncTargetMarginError(result.simulationMessage);
     receiptOutputs.simulationExact.textContent = "—";
     receiptOutputs.simulationSuggested.textContent = "—";
     return;
   }
 
-  targetMargin.removeAttribute("aria-invalid");
-  simulationError.hidden = true;
-  simulationError.textContent = "";
+  syncTargetMarginError();
   receiptOutputs.simulationExact.textContent = exactRupiahFormatter.format(
     result.priceSimulation.exact,
   );
@@ -842,22 +1006,28 @@ for (const [sectionName, config] of Object.entries(costSectionConfig)) {
   addCostRow(sectionName);
 }
 
+const PRODUCTION_INTEGER_MESSAGE = "Jumlah produksi harus lebih dari 0 dan berupa bilangan bulat. Isi banyaknya unit yang dibuat.";
+
 function updateProductionValidation() {
-  const valid = validateQuantity(productionQuantity.value).valid;
-  const showError = productionTouched && !valid;
+  const value = getCalculationNumber(productionQuantity);
+  const valid = validateQuantity(value).valid;
+  const editCode = numericInputErrors.get(productionQuantity);
+  const showError = productionTouched && Boolean(editCode || !valid);
   if (showError) {
     productionQuantity.setAttribute("aria-invalid", "true");
+    productionError.textContent = editCode
+      ? getNumberErrorMessage(editCode)
+      : PRODUCTION_INTEGER_MESSAGE;
   } else {
     productionQuantity.removeAttribute("aria-invalid");
+    productionError.textContent = "";
   }
   productionError.hidden = !showError;
-  productionError.textContent = showError
-    ? "Jumlah produksi harus lebih dari 0 dan berupa bilangan bulat. Isi banyaknya unit yang dibuat."
-    : "";
 }
 
-productionQuantity.addEventListener("input", () => {
+productionQuantity.addEventListener("input", (event) => {
   productionTouched = true;
+  handleNumberInputEdit(productionQuantity, event);
   updateProductionValidation();
   updateReceipt();
 });
@@ -867,7 +1037,13 @@ productionQuantity.addEventListener("blur", () => {
   updateReceipt();
 });
 
-targetMargin.addEventListener("input", () => {
+targetMargin.addEventListener("input", (event) => {
+  const result = handleNumberInputEdit(targetMargin, event);
+  if (result.error) {
+    syncTargetMarginError();
+    markDraftDirty();
+    return;
+  }
   updateReceipt();
   markDraftDirty();
 });
@@ -923,7 +1099,8 @@ function setStatus(element, message, isError = false) {
 }
 
 function getCalculationData() {
-  if (!validateQuantity(productionQuantity.value).valid) {
+  const productionValue = getCalculationNumber(productionQuantity);
+  if (!validateQuantity(productionValue).valid) {
     throw new Error("Jumlah produksi harus berupa bilangan bulat lebih dari 0.");
   }
   if (!currentCostData.valid) {
@@ -933,13 +1110,15 @@ function getCalculationData() {
     );
   }
 
+  const sellingPriceValue = getCalculationNumber(productPrice);
+  const targetMarginValue = getCalculationNumber(targetMargin);
   const result = calculateReceipt({
-    qty: productionQuantity.value,
+    qty: productionValue,
     materials: currentCostData.entries.materials,
     labor: currentCostData.entries.labor,
     overhead: currentCostData.entries.overhead,
-    sellingPrice: productPrice.value,
-    targetMargin: targetMargin.value,
+    sellingPrice: sellingPriceValue,
+    targetMargin: targetMarginValue,
   });
   if (!result.valid) {
     throw new Error(result.message);
@@ -957,9 +1136,9 @@ function getCalculationData() {
       nama: productName.value,
       satuan: productUnit.value,
       foto: getProductPhotoPath(currentProduct.id),
-      hargaJual: Number(productPrice.value),
+      hargaJual: Number(sellingPriceValue),
     },
-    qtyProduksi: Number(productionQuantity.value),
+    qtyProduksi: Number(productionValue),
     bahan: currentCostData.entries.materials,
     btkl: currentCostData.entries.labor,
     bop: currentCostData.entries.overhead,
@@ -1267,14 +1446,16 @@ function applyCalculationData(value) {
   businessPeriod.value = data.usaha.periode;
   productName.value = data.produk.nama;
   productUnit.value = data.produk.satuan;
-  productPrice.value = String(data.produk.hargaJual);
+  setNumberFieldValue(productPrice, data.produk.hargaJual);
+  syncProductPriceError();
+  numericInputErrors.delete(targetMargin);
   productUpload.value = "";
   photoStatus.textContent = "";
   setProductPhoto(`./${data.produk.foto}`, data.produk.nama);
   editedProducts.set(product.id, {
     name: data.produk.nama,
     unit: data.produk.satuan,
-    price: String(data.produk.hargaJual),
+    price: getRawNumberField(productPrice),
     uploadedImageUrl: null,
     image: `./${data.produk.foto}`,
   });
@@ -1294,7 +1475,7 @@ function applyCalculationData(value) {
     }
   }
 
-  productionQuantity.value = String(data.qtyProduksi);
+  setNumberFieldValue(productionQuantity, data.qtyProduksi);
   productionTouched = false;
   updateProductionValidation();
   updateCostSummaries();
@@ -1306,7 +1487,12 @@ function applyCalculationData(value) {
 function setCostRowValues(row, sectionName, item) {
   const set = (role, value) => {
     const input = row.querySelector(`[data-role="${role}"]`);
-    if (input) {
+    if (!input) {
+      return;
+    }
+    if (input.dataset.numberInput) {
+      setNumberFieldValue(input, value ?? "");
+    } else {
       input.value = value === undefined ? "" : String(value);
     }
   };
@@ -1349,10 +1535,13 @@ function readDraftRow(row, sectionName) {
         "directAmount",
         "note",
       ];
-  return Object.fromEntries(roles.map((role) => [
-    role,
-    row.querySelector(`[data-role="${role}"]`)?.value ?? "",
-  ]));
+  return Object.fromEntries(roles.map((role) => {
+    const input = row.querySelector(`[data-role="${role}"]`);
+    if (!input) {
+      return [role, ""];
+    }
+    return [role, input.dataset.numberInput ? getRawNumberField(input) : input.value];
+  }));
 }
 
 function getCalculationDraft() {
@@ -1371,9 +1560,9 @@ function getCalculationDraft() {
       businessPeriod: businessPeriod.value,
       productName: productName.value,
       productUnit: productUnit.value,
-      productPrice: productPrice.value,
-      productionQuantity: productionQuantity.value,
-      targetMargin: targetMargin.value,
+      productPrice: getRawNumberField(productPrice),
+      productionQuantity: getRawNumberField(productionQuantity),
+      targetMargin: getRawNumberField(targetMargin),
     },
     rows,
   };
@@ -1424,16 +1613,17 @@ function restoreDraft(draft) {
   businessPeriod.value = draft.fields.businessPeriod;
   productName.value = draft.fields.productName;
   productUnit.value = draft.fields.productUnit;
-  productPrice.value = draft.fields.productPrice;
-  productionQuantity.value = draft.fields.productionQuantity;
-  targetMargin.value = draft.fields.targetMargin;
+  setNumberFieldValue(productPrice, draft.fields.productPrice);
+  syncProductPriceError();
+  setNumberFieldValue(productionQuantity, draft.fields.productionQuantity);
+  setNumberFieldValue(targetMargin, draft.fields.targetMargin);
   productUpload.value = "";
   photoStatus.textContent = "";
   setProductPhoto(product.image, productName.value);
   editedProducts.set(product.id, {
     name: productName.value,
     unit: productUnit.value,
-    price: productPrice.value,
+    price: getRawNumberField(productPrice),
     uploadedImageUrl: null,
     image: product.image,
   });
@@ -1446,7 +1636,12 @@ function restoreDraft(draft) {
       const row = config.list.lastElementChild;
       for (const [role, value] of Object.entries(item)) {
         const input = row.querySelector(`[data-role="${role}"]`);
-        if (input) {
+        if (!input) {
+          continue;
+        }
+        if (input.dataset.numberInput) {
+          setNumberFieldValue(input, value);
+        } else {
           input.value = value;
         }
       }
@@ -1475,7 +1670,9 @@ function resetForProduct(product) {
   productSelect.value = product.id;
   productName.value = product.name;
   productUnit.value = product.unit;
-  productPrice.value = String(product.price);
+  setNumberFieldValue(productPrice, product.price);
+  syncProductPriceError();
+  numericInputErrors.delete(targetMargin);
   productUpload.value = "";
   photoStatus.textContent = "";
   setProductPhoto(product.image, product.name);
@@ -1485,7 +1682,7 @@ function resetForProduct(product) {
     costRowCounters[sectionName] = 0;
     addCostRow(sectionName);
   }
-  productionQuantity.value = "";
+  setNumberFieldValue(productionQuantity, "");
   draftDirty = false;
   formSource = "empty";
   productionTouched = false;
@@ -1542,14 +1739,16 @@ function applyDemoData(productId) {
   businessPeriod.value = demo.usaha.periode;
   productName.value = demo.produk.nama;
   productUnit.value = demo.produk.satuan;
-  productPrice.value = String(demo.produk.hargaJual);
+  setNumberFieldValue(productPrice, demo.produk.hargaJual);
+  syncProductPriceError();
+  numericInputErrors.delete(targetMargin);
   productUpload.value = "";
   photoStatus.textContent = "";
   setProductPhoto(product.image, demo.produk.nama);
   editedProducts.set(product.id, {
     name: demo.produk.nama,
     unit: demo.produk.satuan,
-    price: String(demo.produk.hargaJual),
+    price: getRawNumberField(productPrice),
     uploadedImageUrl: null,
     image: product.image,
   });
@@ -1568,7 +1767,7 @@ function applyDemoData(productId) {
     }
   }
 
-  productionQuantity.value = String(demo.qtyProduksi);
+  setNumberFieldValue(productionQuantity, demo.qtyProduksi);
   productionTouched = false;
   updateProductionValidation();
   updateCostSummaries();
