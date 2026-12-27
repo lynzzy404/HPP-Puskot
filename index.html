@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F7F4">
+    <title>Menu KOPI.PUSKOT · Kalkulator HPP</title>
+    <link rel="stylesheet" href="./css/style.css">
+  </head>
+  <body>
+    <main class="app-shell landing-shell">
+      <header class="app-header" aria-label="Identitas usaha">
+        <img
+          class="app-logo"
+          src="./assets/img/logo-puskot-transparan.png"
+          alt="Logo KOPI.PUSKOT"
+        >
+        <div>
+          <p class="eyebrow">KOPI.PUSKOT · BANJARMASIN</p>
+          <h1>Menu dan perhitungan HPP</h1>
+        </div>
+      </header>
+
+      <section class="landing-hero" aria-labelledby="landing-title">
+        <div class="landing-copy">
+          <p class="eyebrow">DARI BIAYA KE HARGA YANG TEPAT</p>
+          <h2 id="landing-title">Kenali biaya di balik setiap sajian.</h2>
+          <p>
+            Catat bahan baku, tenaga kerja, dan biaya produksi untuk mengetahui
+            HPP per unit sebelum menentukan harga jual.
+          </p>
+          <div class="landing-actions">
+            <a class="landing-cta" id="landing-cta" href="./kalkulator.html">Hitung HPP</a>
+            <a class="landing-secondary" href="#menu-board">Lihat daftar menu</a>
+          </div>
+        </div>
+        <figure class="landing-visual">
+          <img
+            src="./assets/img/menu/kopsu-aren.jpg"
+            alt="Kopsu Aren, salah satu menu KOPI.PUSKOT"
+            fetchpriority="high"
+          >
+          <figcaption>Kopsu Aren · KOPI.PUSKOT</figcaption>
+        </figure>
+      </section>
+
+      <section class="menu-board" id="menu-board" aria-labelledby="menu-board-title">
+        <div class="menu-board-heading">
+          <div>
+            <p class="eyebrow">MENU KOPI.PUSKOT</p>
+            <h2 id="menu-board-title">Pilih menu untuk menghitung HPP</h2>
+          </div>
+          <p>Harga jual dapat disesuaikan di kalkulator.</p>
+        </div>
+        <ul class="menu-board-grid">
+          <li class="menu-board-featured">
+            <a class="menu-card" href="./kalkulator.html?produk=kopsu-aren" data-product-id="kopsu-aren">
+              <span class="menu-card-photo">
+                <img src="./assets/img/menu/kopsu-aren.jpg" alt="" loading="lazy">
+              </span>
+              <span class="menu-card-copy">
+                <span class="menu-card-info">
+                  <span class="menu-card-name">Kopsu Aren</span>
+                  <span class="menu-card-price">Rp20.000</span>
+                </span>
+                <span class="menu-card-action">Hitung HPP menu ini</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-card" href="./kalkulator.html?produk=americano-ice" data-product-id="americano-ice">
+              <span class="menu-card-photo">
+                <img src="./assets/img/menu/americano-ice.jpg" alt="" loading="lazy">
+              </span>
+              <span class="menu-card-copy">
+                <span class="menu-card-info">
+                  <span class="menu-card-name">Americano Ice</span>
+                  <span class="menu-card-price">Rp20.000</span>
+                </span>
+                <span class="menu-card-action">Hitung HPP menu ini</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-card" href="./kalkulator.html?produk=red-velvet-milkshake" data-product-id="red-velvet-milkshake">
+              <span class="menu-card-photo">
+                <img src="./assets/img/menu/red-velvet-milkshake.jpg" alt="" loading="lazy">
+              </span>
+              <span class="menu-card-copy">
+                <span class="menu-card-info">
+                  <span class="menu-card-name">Red Velvet Milkshake</span>
+                  <span class="menu-card-price">Rp15.000</span>
+                </span>
+                <span class="menu-card-action">Hitung HPP menu ini</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-card" href="./kalkulator.html?produk=rice-bowl-chicken-cheese" data-product-id="rice-bowl-chicken-cheese">
+              <span class="menu-card-photo">
+                <img src="./assets/img/menu/rice-bowl-chicken-cheese.jpg" alt="" loading="lazy">
+              </span>
+              <span class="menu-card-copy">
+                <span class="menu-card-info">
+                  <span class="menu-card-name">Rice Bowl Chicken Cheese</span>
+                  <span class="menu-card-price">Rp22.000</span>
+                </span>
+                <span class="menu-card-action">Hitung HPP menu ini</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+        <p class="draft-status" id="landing-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script type="module" src="./js/landing.js"></script>
+    <script type="module" src="./js/motion.js"></script>
+  </body>
+</html>

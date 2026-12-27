@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F7F4">
+    <title>Kalkulator HPP · KOPI.PUSKOT</title>
+    <link rel="stylesheet" href="./css/style.css">
+  </head>
+  <body>
+    <div class="calculator-layout">
+      <nav class="desktop-sidebar" aria-label="Navigasi utama kalkulator">
+        <a class="sidebar-brand" href="./index.html">
+          <img src="./assets/img/logo-puskot-transparan.png" alt="">
+          <span>KOPI.PUSKOT</span>
+        </a>
+        <div class="desktop-nav-list">
+          <a class="desktop-nav-home" href="./index.html">Beranda</a>
+          <button type="button" data-nav-target="business" aria-controls="panel-business">Usaha &amp; Produk</button>
+          <button type="button" data-nav-target="materials" aria-controls="panel-materials">Bahan Baku</button>
+          <button type="button" data-nav-target="labor" aria-controls="panel-labor">BTKL</button>
+          <button type="button" data-nav-target="overhead" aria-controls="panel-overhead">BOP</button>
+          <button type="button" data-nav-target="production" aria-controls="panel-production">Produksi</button>
+          <button type="button" data-nav-target="result" aria-controls="panel-result">Hasil HPP</button>
+          <button type="button" data-nav-target="report" aria-controls="panel-report">Laporan</button>
+        </div>
+      </nav>
+      <main class="app-shell calculator-main">
+      <header class="app-header" aria-label="Identitas aplikasi">
+        <img
+          class="app-logo"
+          src="./assets/img/logo-puskot-transparan.png"
+          alt="Logo KOPI.PUSKOT"
+        >
+        <div>
+          <p class="eyebrow">KOPI.PUSKOT · BANJARMASIN</p>
+          <h1>Kalkulator HPP</h1>
+        </div>
+      </header>
+
+      <section class="page-intro" id="calculator" aria-labelledby="page-title">
+        <p class="eyebrow">RUANG KERJA · KOPI.PUSKOT</p>
+        <h2 id="page-title">Kalkulator HPP</h2>
+        <p>Masukkan biaya, lalu tinjau hasil dan laporan per produk.</p>
+        <p class="simulation-disclaimer">Menu dan harga jual: data aktual Kopi Pusat Kota Banjarmasin. Data biaya: simulasi/estimasi harga pasar.</p>
+        <p class="draft-status" id="draft-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <form class="identity-form" id="identity-form">
+        <div class="calculator-panel" id="panel-business" data-calculator-panel="business">
+        <section class="form-section" aria-labelledby="business-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 / USAHA</p>
+              <h3 id="business-title">Informasi usaha</h3>
+            </div>
+          </div>
+
+          <div class="business-fields">
+            <div class="field">
+              <label for="business-name">Nama UMKM</label>
+              <input id="business-name" name="businessName" value="Kopi Pusat Kota (Puskot)" required>
+            </div>
+            <div class="field">
+              <label for="business-location">Lokasi</label>
+              <input id="business-location" name="businessLocation" value="Gatot Subroto VI, Jl. Ketumbar No. 9, Kel. Kuripan, Kec. Banjarmasin Timur, Kota Banjarmasin, Kalimantan Selatan 70238" required>
+            </div>
+            <div class="field">
+              <label for="business-period">Periode</label>
+              <input id="business-period" name="businessPeriod" type="month" value="2026-12" required>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section product-section" aria-labelledby="product-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">02 / PRODUK</p>
+              <h3 id="product-title">Informasi produk</h3>
+            </div>
+          </div>
+
+          <div class="product-layout">
+            <div class="product-photo">
+              <img id="product-image" src="./assets/img/menu/kopsu-aren.jpg" alt="Foto Kopsu Aren">
+              <div class="photo-fallback" id="photo-fallback" role="img" hidden>
+                <span id="fallback-name">Kopsu Aren</span>
+              </div>
+              <p class="photo-caption">Foto produk</p>
+            </div>
+
+            <div class="product-fields">
+              <div class="field">
+                <label for="product-select">Pilih produk</label>
+                <select id="product-select" name="productId">
+                  <option value="kopsu-aren">Kopsu Aren</option>
+                  <option value="americano-ice">Americano Ice</option>
+                  <option value="red-velvet-milkshake">Red Velvet Milkshake</option>
+                  <option value="rice-bowl-chicken-cheese">Rice Bowl Chicken Cheese</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="product-name">Nama produk</label>
+                <input id="product-name" name="productName" value="Kopsu Aren" required>
+              </div>
+              <div class="product-fields-row">
+                <div class="field">
+                  <label for="product-unit">Satuan</label>
+                  <input id="product-unit" name="productUnit" value="Cup" required>
+                </div>
+                <div class="field">
+                  <label for="product-price">Harga jual (Rp)</label>
+                  <input id="product-price" name="sellingPrice" type="number" min="0" step="1" value="20000" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="product-upload">Unggah foto produk</label>
+                <input id="product-upload" name="productPhoto" type="file" accept="image/*">
+                <p class="field-help">Foto yang dipilih digunakan sebagai pratinjau pada sesi ini.</p>
+              </div>
+              <p class="form-status" id="photo-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <section class="calculator-panel form-section cost-section" id="panel-materials" data-calculator-panel="materials" aria-labelledby="materials-title">
+          <div class="section-heading cost-section-heading">
+            <div>
+              <p class="eyebrow">03 / BAHAN BAKU</p>
+              <h3 id="materials-title">Bahan baku</h3>
+            </div>
+            <button class="secondary-button" id="add-material" type="button">Tambah bahan</button>
+          </div>
+          <div class="cost-rows" id="materials-list" aria-label="Daftar bahan baku"></div>
+          <p class="cost-total">Subtotal bahan baku <output id="materials-total">Rp0</output></p>
+        </section>
+
+        <section class="calculator-panel form-section cost-section" id="panel-labor" data-calculator-panel="labor" aria-labelledby="labor-title">
+          <div class="section-heading cost-section-heading">
+            <div>
+              <p class="eyebrow">04 / BTKL</p>
+              <h3 id="labor-title">Biaya tenaga kerja langsung</h3>
+            </div>
+            <button class="secondary-button" id="add-labor" type="button">Tambah tenaga kerja</button>
+          </div>
+          <div class="cost-rows" id="labor-list" aria-label="Daftar tenaga kerja langsung"></div>
+          <p class="cost-total">Subtotal BTKL <output id="labor-total">Rp0</output></p>
+        </section>
+
+        <section class="calculator-panel form-section cost-section" id="panel-overhead" data-calculator-panel="overhead" aria-labelledby="overhead-title">
+          <div class="section-heading cost-section-heading">
+            <div>
+              <p class="eyebrow">05 / BOP</p>
+              <h3 id="overhead-title">Biaya Overhead Pabrik (BOP)</h3>
+            </div>
+            <button class="secondary-button" id="add-overhead" type="button">Tambah biaya</button>
+          </div>
+          <div class="cost-rows" id="overhead-list" aria-label="Daftar biaya overhead produksi"></div>
+          <p class="cost-total">Subtotal BOP <output id="overhead-total">Rp0</output></p>
+        </section>
+
+        <section class="calculator-panel form-section production-section" id="panel-production" data-calculator-panel="production" aria-labelledby="production-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">06 / PRODUKSI</p>
+              <h3 id="production-title">Jumlah produksi</h3>
+            </div>
+          </div>
+          <div class="field production-field">
+            <label for="production-quantity">Jumlah unit yang diproduksi</label>
+            <input
+              id="production-quantity"
+              name="productionQuantity"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              aria-describedby="production-error"
+            >
+            <p class="field-help">Masukkan bilangan bulat lebih dari 0.</p>
+            <p class="field-error" id="production-error" role="alert" hidden></p>
+          </div>
+        </section>
+      </form>
+
+      <section class="calculator-panel receipt-section" id="panel-result" data-calculator-panel="result" aria-labelledby="receipt-title">
+        <header class="receipt-header">
+          <p class="eyebrow">HASIL PERHITUNGAN</p>
+          <h2 id="receipt-title">Struk HPP</h2>
+          <p id="receipt-context">Masukkan jumlah produksi dan biaya untuk melihat hasil.</p>
+        </header>
+        <p class="receipt-status" id="receipt-status" role="status" aria-live="polite"></p>
+
+        <div class="receipt-layout">
+          <div class="receipt-card">
+            <h3>Rincian biaya produksi</h3>
+            <dl class="receipt-lines">
+              <div class="receipt-line">
+                <dt>BBB · Bahan baku</dt>
+                <dd><output id="receipt-bbb">—</output></dd>
+              </div>
+              <div class="receipt-line">
+                <dt>BTKL · Tenaga kerja langsung</dt>
+                <dd><output id="receipt-btkl">—</output></dd>
+              </div>
+              <div class="receipt-line">
+                <dt>BOP · Overhead produksi</dt>
+                <dd><output id="receipt-bop">—</output></dd>
+              </div>
+              <div class="receipt-line receipt-total">
+                <dt>Total biaya produksi (TBP)</dt>
+                <dd><output id="receipt-total">—</output></dd>
+              </div>
+            </dl>
+            <h4>Komposisi biaya</h4>
+            <dl class="receipt-lines receipt-composition">
+              <div class="receipt-line">
+                <dt>BBB</dt>
+                <dd><output id="composition-bbb">—</output></dd>
+              </div>
+              <div class="receipt-line">
+                <dt>BTKL</dt>
+                <dd><output id="composition-btkl">—</output></dd>
+              </div>
+              <div class="receipt-line">
+                <dt>BOP</dt>
+                <dd><output id="composition-bop">—</output></dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="receipt-card receipt-result-card">
+            <p class="eyebrow">BIAYA PER UNIT</p>
+            <p class="receipt-hpp">
+              <span>HPP per unit</span>
+              <output id="receipt-hpp">—</output>
+            </p>
+            <dl class="receipt-lines receipt-metrics">
+              <div class="receipt-line">
+                <dt>Harga jual</dt>
+                <dd><output id="receipt-price">—</output></dd>
+              </div>
+              <div class="receipt-line">
+                <dt>Margin</dt>
+                <dd><output id="receipt-margin">—</output></dd>
+              </div>
+              <div class="receipt-line">
+                <dt>Markup</dt>
+                <dd><output id="receipt-markup">—</output></dd>
+              </div>
+            </dl>
+            <p class="loss-warning" id="loss-warning" role="alert" hidden>
+              Harga jual di bawah HPP. Produk berisiko rugi.
+            </p>
+
+            <section class="simulation-section" aria-labelledby="simulation-title">
+              <h3 id="simulation-title">Simulasi harga dari target margin</h3>
+              <div class="field">
+                <label for="target-margin">Target margin (%)</label>
+                <input
+                  id="target-margin"
+                  type="number"
+                  min="0"
+                  max="99.99"
+                  step="any"
+                  value="40"
+                  aria-describedby="simulation-error"
+                >
+                <p class="field-error" id="simulation-error" role="alert" hidden></p>
+              </div>
+              <dl class="receipt-lines simulation-results">
+                <div class="receipt-line">
+                  <dt>Harga sesuai target</dt>
+                  <dd><output id="simulation-exact">—</output></dd>
+                </div>
+                <div class="receipt-line">
+                  <dt>Saran harga (kelipatan Rp500)</dt>
+                  <dd><output id="simulation-suggested">—</output></dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <div class="calculator-panel report-panel" id="panel-report" data-calculator-panel="report">
+      <section class="report-actions" aria-label="Simpan dan ekspor laporan">
+        <div class="report-action-buttons">
+          <button class="report-button" id="save-calculation" type="button">Simpan ke riwayat</button>
+          <button class="report-button" id="export-csv" type="button">Ekspor CSV</button>
+          <button class="report-button" id="export-json" type="button">Ekspor JSON</button>
+          <button class="report-button" id="choose-json-import" type="button">Impor JSON</button>
+          <button class="report-button" id="print-report" type="button">Cetak / Simpan PDF</button>
+          <input id="import-json" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="report-status" id="report-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-title">
+        <div class="history-heading">
+          <div>
+            <p class="eyebrow">TERSIMPAN DI PERANGKAT</p>
+            <h2 id="history-title">Riwayat perhitungan</h2>
+          </div>
+          <div class="history-actions">
+            <button class="secondary-button" id="export-history-csv" type="button">Ekspor tabel CSV</button>
+            <button class="secondary-button" id="reload-sample-data" type="button">Muat ulang data contoh</button>
+          </div>
+        </div>
+        <p class="simulation-disclaimer">Data biaya: simulasi/estimasi harga pasar.</p>
+        <p class="history-status" id="history-status" role="status" aria-live="polite"></p>
+        <div class="history-filter-fields" aria-label="Filter riwayat">
+          <div class="field">
+            <label for="history-filter-period">Periode</label>
+            <select id="history-filter-period"><option value="">Semua periode</option></select>
+          </div>
+          <div class="field">
+            <label for="history-filter-product">Produk</label>
+            <select id="history-filter-product"><option value="">Semua produk</option></select>
+          </div>
+          <div class="field">
+            <label for="history-filter-category">Kategori</label>
+            <select id="history-filter-category"><option value="">Semua kategori</option></select>
+          </div>
+        </div>
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th scope="col">Periode</th>
+                <th scope="col">Produk</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Jumlah Produksi</th>
+                <th scope="col">Total BBB</th>
+                <th scope="col">Total BTKL</th>
+                <th scope="col">Total BOP</th>
+                <th scope="col">Total Biaya Produksi</th>
+                <th scope="col">HPP per Unit</th>
+                <th scope="col">Harga Jual</th>
+                <th scope="col">Margin %</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+          </table>
+        </div>
+        <p id="history-empty" class="history-empty" hidden>Tidak ada riwayat sesuai filter.</p>
+      </section>
+      </div>
+      <section id="print-report-content" class="print-report-content" hidden aria-label="Laporan cetak"></section>
+      </main>
+      <div class="mobile-input-tabs" id="mobile-input-tabs" hidden aria-label="Bagian input">
+        <button type="button" data-nav-target="business" aria-controls="panel-business">Usaha</button>
+        <button type="button" data-nav-target="materials" aria-controls="panel-materials">Bahan</button>
+        <button type="button" data-nav-target="labor" aria-controls="panel-labor">BTKL</button>
+        <button type="button" data-nav-target="overhead" aria-controls="panel-overhead">BOP</button>
+        <button type="button" data-nav-target="production" aria-controls="panel-production">Produksi</button>
+      </div>
+      <nav class="mobile-bottom-nav" aria-label="Navigasi utama kalkulator">
+        <a class="mobile-nav-home" href="./index.html">Beranda</a>
+        <button type="button" data-nav-toggle="input" aria-expanded="false" aria-controls="mobile-input-tabs">Input</button>
+        <button type="button" data-nav-target="result" aria-controls="panel-result">Hasil</button>
+        <button type="button" data-nav-target="report" aria-controls="panel-report">Laporan</button>
+      </nav>
+    </div>
+
+    <script type="module" src="./js/ui.js"></script>
+    <script type="module" src="./js/navigation.js"></script>
+  </body>
+</html>
